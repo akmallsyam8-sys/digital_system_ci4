@@ -1,0 +1,625 @@
+========================================================================
+CATATAN KESELURUHAN PENGEMBANGAN SISTEM (DIGITAL SYSTEM CI4)
+========================================================================
+
+Halo! Ini adalah rangkuman KESELURUHAN dari sistem yang sudah kita
+bangun dan diskusikan. Mulai dari alur logika sistem poin, sistem 
+penilaian rapor, sampai riwayat *cleanup* database. Silakan dibaca 
+sebagai referensi pengembangan selanjutnya.
+
+------------------------------------------------------------------------
+A. ARSITEKTUR SISTEM POIN KEDISIPLINAN
+------------------------------------------------------------------------
+Sistem ini menggunakan logika akumulasi poin (Poin Akhir) berbasis 
+*reward and punishment*. 
+
+1. Rumus Poin Akhir Karakter:
+   Poin Akhir = 100 (Saldo Awal) 
+              + (Total Poin Penghargaan) 
+              - (Total Poin Pelanggaran Manual)
+              - (Total Poin Pelanggaran Otomatis/Absensi Sistem)
+   
+   Logika penghitungan ini di-*handle* oleh fungsi sentral di:
+   pp/Helpers/poin_helper.php -> hitung_poin_siswa()
+
+2. Integrasi ke Rapor Akademik:
+   Poin kedisiplinan memiliki persentase (bobot) terhadap nilai akhir 
+   siswa di rapor (Guru\Raport.php).
+   Rumus Nilai Rapor = (Nilai Kuis * Bobot Kuis) + (Nilai UAS * Bobot UAS) + (Poin Karakter * Bobot Poin)
+
+3. Penanganan Poin Ekstrem (Constraint Nilai Rapor):
+   Meskipun siswa bisa memiliki poin > 100 (misal: 150 karena banyak 
+   prestasi) atau < 0 (misal: -20 karena sering bolos), efek ke nilai
+   rapor selalu di-clamp/dibatasi dari 0 hingga 100 menggunakan logika:
+   min(max(poin, 0), 100). Hal ini mencegah nilai rapor akademik 
+   menjadi minus atau melampaui batas maksimal.
+
+------------------------------------------------------------------------
+B. RINGKASAN FITUR & PANEL YANG SUDAH SELESAI DIBANGUN
+------------------------------------------------------------------------
+1. PANEL GURU BK:
+   - Halaman "Detail Siswa" yang komplit (Profil, Absensi Akademik, 
+     Absensi Pelajaran, Absensi Ibadah Sholat, Absensi Kegiatan).
+   - "Histori Lintas Tahun": Halaman rekapitulasi data pelanggaran 
+     & penghargaan dengan filter Tahun Ajaran. Halaman ini juga
+     menampilkan statistik "Top 5 Kategori Pelanggaran Paling Sering"
+     serta "Top 10 Siswa dengan Poin Minus Terbanyak".
+   - Grafik Chart.js Karakter yang dinamis (dynamic scaling tanpa batas).
+
+2. PANEL SISWA:
+   - Menu "Kedisiplinan": Menampilkan detail rapor kedisiplinan, 
+     teguran, penghargaan, dan grafik *trend* karakter siswa itu sendiri.
+     UI/UX dirancang identik dengan panel Guru BK, menggunakan mekanisme 
+     is_siswa_panel agar tombol Aksi (Edit/Hapus) disembunyikan.
+   - Menu "Histori Lintas Tahun": Siswa bisa melihat rekam jejak mereka 
+     di kelas-kelas sebelumnya (kelas 1, 2, dst).
+
+3. PEMELIHARAAN SISTEM (MAINTENANCE):
+   - Refactoring *Super File*: File raksasa detail.php (1.000+ baris) 
+     berhasil dipecah rapi ke dalam folder 	abs/ menjadi komponen kecil.
+   - Patching Deprecation PHP 8.1: Menambal fungsi strtolower() pada 
+     pencarian tabel jika siswa belum memiliki kelas (
+ama_kelas = null).
+   - Database Cleanup (Mass-Alpa Bug): Membersihkan "data sampah" 
+     pada 	b_absensi_agenda yang membuat seluruh siswa terpotong poin 
+     minus 2 secara otomatis tanpa sebab.
+
+------------------------------------------------------------------------
+C. STRUKTUR DATABASE TERKINI (SKEMA LENGKAP)
+------------------------------------------------------------------------
+(Silakan gulir ke bawah untuk melihat tabel skema database)
+
+STRUKTUR DATABASE DIGITAL SYSTEM
+===============================
+
+TABEL: migrations
+--------------------------------------------------
+ - id                   | bigint(20) unsigned | NOT NULL | KEY:PRI
+ - version              | varchar(255)    | NOT NULL |     
+ - class                | varchar(255)    | NOT NULL |     
+ - group                | varchar(255)    | NOT NULL |     
+ - namespace            | varchar(255)    | NOT NULL |     
+ - time                 | int(11)         | NOT NULL |     
+ - batch                | int(11) unsigned | NOT NULL |     
+
+TABEL: tb_absensi_agenda
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL | KEY:MUL
+ - id_tahun_ajaran      | int(11)         | NOT NULL |     
+ - id_agenda            | int(11) unsigned | NOT NULL | KEY:MUL
+ - tanggal              | date            | NOT NULL |     
+ - waktu_tap            | time            | NULL  |     
+ - status               | enum('hadir','alpa','dispen') | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_absensi_pelajaran
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_jadwal            | int(11)         | NOT NULL |     
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_tahun_ajaran      | int(11)         | NOT NULL |     
+ - tanggal              | date            | NOT NULL |     
+ - status               | enum('Hadir','Izin','Sakit','Alpa','Bolos') | NOT NULL |     
+ - catatan              | varchar(255)    | NULL  |     
+ - waktu_input          | datetime        | NULL  |     
+
+TABEL: tb_admin
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - username             | varchar(50)     | NULL  | KEY:UNI
+ - nama                 | varchar(100)    | NULL  |     
+ - password             | varchar(255)    | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_agenda_ibadah
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_agenda          | varchar(100)    | NOT NULL |     
+ - kategori             | enum('sholat','kegiatan') | NULL  |     
+ - frekuensi            | enum('harian','mingguan','bulanan','insidental') | NULL  |     
+ - hari                 | varchar(20)     | NULL  |     
+ - tanggal              | date            | NULL  |     
+ - jam_mulai            | time            | NOT NULL |     
+ - jam_selesai          | time            | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_aturan_peminjaman
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - batas_hari_pinjam    | int(11)         | NOT NULL |     
+ - denda_per_hari       | int(11)         | NOT NULL |     
+
+TABEL: tb_bidang_ilmu
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_bidang          | varchar(100)    | NOT NULL |     
+
+TABEL: tb_buku
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - kode_buku            | varchar(10)     | NULL  | KEY:UNI
+ - judul                | varchar(200)    | NOT NULL |     
+ - stok                 | int(11)         | NULL  |     
+ - penulis              | varchar(150)    | NULL  |     
+ - tahun                | int(11)         | NULL  |     
+ - kategori_id          | int(11)         | NULL  | KEY:MUL
+ - gambar               | varchar(255)    | NULL  |     
+
+TABEL: tb_catatan_wali_kelas
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_tahun_ajaran      | int(11)         | NOT NULL |     
+ - catatan              | text            | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_dispensasi_agenda
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL | KEY:MUL
+ - tanggal_mulai        | date            | NOT NULL |     
+ - tanggal_selesai      | date            | NOT NULL |     
+ - alasan               | varchar(255)    | NOT NULL |     
+ - id_guru_bk           | int(11) unsigned | NOT NULL | KEY:MUL
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_ebook
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - judul                | varchar(200)    | NOT NULL |     
+ - penulis              | varchar(150)    | NULL  |     
+ - tahun                | year(4)         | NULL  |     
+ - kategori_id          | int(11)         | NOT NULL | KEY:MUL
+ - cover                | varchar(255)    | NULL  |     
+ - file_pdf             | varchar(255)    | NOT NULL |     
+ - ukuran_file          | int(11)         | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_guru
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nip                  | varchar(30)     | NULL  | KEY:UNI
+ - nama                 | varchar(100)    | NULL  |     
+ - password             | varchar(255)    | NULL  |     
+ - uid_kartu            | varchar(50)     | NULL  | KEY:UNI
+ - gambar               | varchar(255)    | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_gurubk
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - username             | varchar(100)    | NOT NULL |     
+ - password             | varchar(255)    | NOT NULL |     
+ - nama                 | varchar(255)    | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_hafalan_siswa
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL | KEY:MUL
+ - id_guru              | int(11)         | NOT NULL | KEY:MUL
+ - id_tahun_ajaran      | int(11) unsigned | NOT NULL |     
+ - id_bagian            | int(11) unsigned | NULL  | KEY:MUL
+ - satuan_awal          | int(11)         | NULL  |     
+ - satuan_akhir         | int(11)         | NULL  |     
+ - tanggal              | date            | NOT NULL |     
+ - predikat_nilai       | varchar(50)     | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_hari_libur
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - tanggal              | date            | NOT NULL | KEY:UNI
+ - keterangan           | varchar(255)    | NOT NULL |     
+
+TABEL: tb_jadwal_mengajar
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_tahun_ajaran      | int(11)         | NULL  |     
+ - id_guru              | int(11)         | NOT NULL |     
+ - id_mapel             | varchar(255)    | NULL  |     
+ - id_kelas             | varchar(255)    | NULL  |     
+ - hari                 | varchar(20)     | NOT NULL |     
+ - jam_mulai            | time            | NOT NULL |     
+ - jam_selesai          | time            | NOT NULL |     
+ - sesi_waktu           | varchar(100)    | NULL  |     
+
+TABEL: tb_jadwal_ujian_khusus
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_kelas             | int(11)         | NOT NULL |     
+ - id_ujian             | int(11)         | NOT NULL |     
+ - id_guru              | int(11)         | NOT NULL |     
+ - id_tahun_ajaran      | int(11)         | NOT NULL |     
+
+TABEL: tb_jawaban_ujian_siswa
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_ujian             | int(11)         | NOT NULL |     
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_soal              | int(11)         | NOT NULL |     
+ - jawaban_dipilih      | char(1)         | NOT NULL |     
+ - skor                 | int(11)         | NULL  |     
+
+TABEL: tb_jenis_hafalan
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_jenis           | varchar(100)    | NOT NULL |     
+ - satuan_besar         | varchar(50)     | NULL  |     
+ - satuan_kecil         | varchar(50)     | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_kategori
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_kategori        | varchar(100)    | NOT NULL |     
+
+TABEL: tb_kategori_ebook
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_kategori        | varchar(100)    | NOT NULL |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_kategori_pdf
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_kategori        | varchar(150)    | NOT NULL |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_kategori_pelanggaran
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_pelanggaran     | varchar(255)    | NOT NULL |     
+ - poin                 | int(11)         | NOT NULL |     
+
+TABEL: tb_kategori_penghargaan
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_penghargaan     | varchar(255)    | NOT NULL |     
+ - poin                 | int(11)         | NOT NULL |     
+ - keterangan           | text            | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_kelas
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - tingkat              | varchar(10)     | NULL  |     
+ - nama_kelas           | varchar(50)     | NOT NULL |     
+ - id_wali_kelas        | int(11)         | NULL  |     
+ - id_program           | int(11) unsigned | NULL  |     
+
+TABEL: tb_mading
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - judul                | varchar(200)    | NOT NULL |     
+ - gambar               | varchar(255)    | NULL  |     
+ - status               | enum('aktif','tidak_aktif') | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_master_bagian
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_jenis             | int(11)         | NULL  |     
+ - urutan               | int(11)         | NULL  |     
+ - nama_bagian          | varchar(100)    | NULL  |     
+ - total_satuan_kecil   | int(11)         | NULL  |     
+
+TABEL: tb_master_ujian_khusus
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_ujian           | varchar(255)    | NOT NULL |     
+ - nama_ujian_arab      | varchar(255)    | NULL  |     
+ - kategori_ujian       | enum('Lisan','Praktek','Lainnya') | NOT NULL |     
+ - kkm                  | int(11)         | NOT NULL |     
+
+TABEL: tb_mata_pelajaran
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_bidang_ilmu       | int(11)         | NULL  | KEY:MUL
+ - kode_mapel           | varchar(20)     | NOT NULL |     
+ - nama_mapel           | varchar(100)    | NOT NULL |     
+ - nama_mapel_arab      | varchar(255)    | NULL  |     
+ - kkm                  | int(11)         | NOT NULL |     
+ - is_tampil_rapor      | tinyint(1)      | NULL  |     
+
+TABEL: tb_materi_belajar
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_jadwal            | int(11)         | NOT NULL |     
+ - judul                | varchar(200)    | NOT NULL |     
+ - deskripsi            | text            | NULL  |     
+ - file_lampiran        | varchar(255)    | NULL  |     
+ - tanggal_dibuat       | datetime        | NULL  |     
+
+TABEL: tb_nilai_siswa
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11) unsigned | NOT NULL |     
+ - id_kelas             | int(11) unsigned | NOT NULL |     
+ - id_mapel             | int(11) unsigned | NOT NULL |     
+ - id_guru              | int(11) unsigned | NULL  |     
+ - jenis_nilai          | varchar(50)     | NOT NULL |     
+ - nilai                | float           | NOT NULL |     
+ - semester             | varchar(20)     | NOT NULL |     
+ - tahun_ajaran         | varchar(20)     | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_nilai_ujian_khusus
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_jadwal_ujian      | int(11)         | NOT NULL |     
+ - nilai                | int(11)         | NOT NULL |     
+ - semester             | varchar(50)     | NOT NULL |     
+ - tahun_ajaran         | varchar(50)     | NOT NULL |     
+ - created_at           | timestamp       | NOT NULL |     
+ - updated_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_pdf
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - judul                | varchar(200)    | NOT NULL |     
+ - kategori_id          | int(11)         | NOT NULL | KEY:MUL
+ - deskripsi            | text            | NULL  |     
+ - file_pdf             | varchar(255)    | NOT NULL |     
+ - ukuran_file          | int(11)         | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_pelanggaran_siswa
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11) unsigned | NOT NULL |     
+ - id_kategori          | int(11) unsigned | NOT NULL |     
+ - id_tahun_ajaran      | int(11)         | NOT NULL | KEY:MUL
+ - pelapor_id           | int(11) unsigned | NOT NULL |     
+ - pelapor_role         | varchar(50)     | NOT NULL |     
+ - tanggal              | date            | NOT NULL |     
+ - keterangan           | text            | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_peminjaman
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_buku              | int(11)         | NOT NULL |     
+ - tanggal_pinjam       | date            | NOT NULL |     
+ - tanggal_kembali_rencana | date            | NOT NULL |     
+ - tanggal_kembali_aktual | datetime        | NULL  |     
+ - status               | enum('dipinjam','dikembalikan','terlambat') | NULL  |     
+ - denda                | int(11)         | NULL  |     
+
+TABEL: tb_pendidikan
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - username             | varchar(100)    | NOT NULL |     
+ - password             | varchar(255)    | NOT NULL |     
+ - nama                 | varchar(100)    | NOT NULL |     
+ - gambar               | varchar(255)    | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_pengaturan_landing
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - hero_title           | varchar(255)    | NOT NULL |     
+ - hero_subtitle        | text            | NULL  |     
+ - hero_image           | varchar(255)    | NULL  |     
+
+TABEL: tb_pengaturan_presensi
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - jam_masuk            | time            | NOT NULL |     
+ - jam_pulang           | time            | NOT NULL |     
+ - updated_at           | datetime        | NULL  |     
+ - jam_reset            | time            | NOT NULL |     
+ - hari_aktif           | varchar(50)     | NULL  |     
+ - last_reset_date      | date            | NULL  |     
+ - poin_terlambat       | int(11)         | NULL  |     
+ - poin_bolos           | int(11)         | NULL  |     
+ - poin_alpa            | int(11)         | NULL  |     
+ - poin_alpa_sholat     | int(11)         | NULL  |     
+ - poin_alpa_kegiatan   | int(11)         | NULL  |     
+ - poin_alpa_pelajaran  | int(11)         | NULL  |     
+ - is_mesin_akademik_active | int(11)         | NULL  |     
+ - is_mesin_sholat_active | int(11)         | NULL  |     
+ - is_mesin_kegiatan_active | int(11)         | NULL  |     
+ - is_mesin_pelajaran_active | int(11)         | NULL  |     
+ - default_absensi_pelajaran | enum('Hadir','Alpa','Kosong') | NOT NULL |     
+
+TABEL: tb_pengaturan_rapor
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - bobot_kuis           | int(11)         | NOT NULL |     
+ - bobot_uas            | int(11)         | NOT NULL |     
+ - bobot_poin           | int(11)         | NOT NULL |     
+ - kop_ijasah           | varchar(255)    | NULL  |     
+
+TABEL: tb_pengawas
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama                 | varchar(100)    | NOT NULL |     
+ - username             | varchar(50)     | NOT NULL | KEY:UNI
+ - password             | varchar(255)    | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_pengawas_absensi
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_kegiatan          | int(11) unsigned | NOT NULL |     
+ - id_guru              | int(11)         | NOT NULL |     
+ - tanggal              | date            | NOT NULL |     
+ - status               | enum('Hadir','Sakit','Izin','Alpa','Kosong') | NOT NULL |     
+ - waktu_absen          | time            | NULL  |     
+
+TABEL: tb_pengawas_kegiatan
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_kegiatan        | varchar(100)    | NOT NULL |     
+ - hari                 | varchar(20)     | NULL  |     
+ - jam_mulai            | time            | NULL  |     
+ - jam_selesai          | time            | NULL  |     
+ - id_tahun_ajaran      | int(11)         | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_pengawas_peserta
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_kegiatan          | int(11) unsigned | NOT NULL |     
+ - id_guru              | int(11)         | NOT NULL |     
+
+TABEL: tb_penghargaan_siswa
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL | KEY:MUL
+ - id_kategori_penghargaan | int(11) unsigned | NOT NULL | KEY:MUL
+ - id_tahun_ajaran      | int(11)         | NOT NULL | KEY:MUL
+ - keterangan           | text            | NULL  |     
+ - tanggal              | date            | NULL  |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_pengumpulan_tugas
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_tugas             | int(11)         | NOT NULL |     
+ - id_siswa             | int(11)         | NOT NULL |     
+ - file_jawaban         | varchar(255)    | NOT NULL |     
+ - waktu_kumpul         | datetime        | NULL  |     
+ - nilai                | int(11)         | NULL  |     
+
+TABEL: tb_penugasan_ujian
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - id_guru              | int(11)         | NOT NULL | KEY:MUL
+ - id_kelas             | int(11)         | NOT NULL | KEY:MUL
+ - id_mapel             | int(11)         | NOT NULL | KEY:MUL
+ - tahun_ajaran         | varchar(50)     | NOT NULL |     
+ - semester             | enum('Ganjil','Genap') | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_presensi_guru
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_tahun_ajaran      | int(11)         | NULL  |     
+ - id_guru              | int(11)         | NOT NULL | KEY:MUL
+ - tanggal              | date            | NOT NULL |     
+ - jam_masuk            | time            | NULL  |     
+ - jam_keluar           | time            | NULL  |     
+ - status               | enum('hadir','izin','sakit','alpha') | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+
+TABEL: tb_presensi_siswa
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_tahun_ajaran      | int(11)         | NULL  |     
+ - id_siswa             | int(11)         | NOT NULL |     
+ - tanggal              | date            | NOT NULL |     
+ - jam_masuk            | time            | NOT NULL |     
+ - jam_keluar           | time            | NULL  |     
+ - status               | enum('hadir','izin','sakit','bolos','alpa','terlambat') | NULL  |     
+
+TABEL: tb_program
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - nama_program         | varchar(100)    | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_program_hafalan
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_program           | int(11)         | NOT NULL |     
+ - id_kelas             | int(11)         | NULL  |     
+ - id_jenis             | int(11)         | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+
+TABEL: tb_pustakawan
+--------------------------------------------------
+ - id                   | int(11) unsigned | NOT NULL | KEY:PRI
+ - username             | varchar(100)    | NOT NULL |     
+ - password             | varchar(255)    | NOT NULL |     
+ - nama                 | varchar(150)    | NOT NULL |     
+ - created_at           | datetime        | NULL  |     
+ - updated_at           | datetime        | NULL  |     
+
+TABEL: tb_rapor_digital
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_siswa             | int(11)         | NOT NULL |     
+ - id_kelas             | int(11)         | NOT NULL |     
+ - semester             | int(11)         | NOT NULL |     
+ - tahun_ajaran         | varchar(20)     | NOT NULL |     
+ - data_nilai_json      | text            | NOT NULL |     
+ - catatan_wali_kelas   | text            | NULL  |     
+
+TABEL: tb_siswa
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - uid_kartu            | varchar(255)    | NULL  |     
+ - nis                  | varchar(30)     | NULL  | KEY:UNI
+ - nama                 | varchar(100)    | NULL  |     
+ - jenis_kelamin        | enum('L','P')   | NULL  |     
+ - id_kelas             | int(11)         | NULL  |     
+ - gambar               | varchar(255)    | NULL  |     
+ - password             | varchar(255)    | NULL  |     
+ - created_at           | timestamp       | NOT NULL |     
+ - status_absen         | enum('aktif','sakit','izin') | NULL  |     
+ - id_program           | int(11) unsigned | NULL  |     
+
+TABEL: tb_soal_ujian
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_ujian             | int(11)         | NOT NULL |     
+ - pertanyaan           | text            | NOT NULL |     
+ - opsi_a               | varchar(255)    | NOT NULL |     
+ - opsi_b               | varchar(255)    | NOT NULL |     
+ - opsi_c               | varchar(255)    | NOT NULL |     
+ - opsi_d               | varchar(255)    | NOT NULL |     
+ - opsi_e               | varchar(255)    | NULL  |     
+ - kunci_jawaban        | char(1)         | NOT NULL |     
+ - bobot                | int(11)         | NULL  |     
+
+TABEL: tb_tahun_ajaran
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - nama_tahun           | varchar(20)     | NOT NULL |     
+ - semester             | enum('Ganjil','Genap') | NOT NULL |     
+ - is_active            | tinyint(1)      | NULL  |     
+ - tanggal_mulai        | date            | NULL  |     
+ - tanggal_selesai      | date            | NULL  |     
+
+TABEL: tb_tugas
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_jadwal            | int(11)         | NOT NULL |     
+ - judul_tugas          | varchar(200)    | NOT NULL |     
+ - deskripsi            | text            | NULL  |     
+ - batas_waktu          | datetime        | NOT NULL |     
+ - file_lampiran        | varchar(255)    | NULL  |     
+ - jenis_pengumpulan    | varchar(50)     | NULL  |     
+
+TABEL: tb_ujian
+--------------------------------------------------
+ - id                   | int(11)         | NOT NULL | KEY:PRI
+ - id_jadwal            | int(11)         | NOT NULL |     
+ - judul                | varchar(200)    | NOT NULL |     
+ - jenis_ujian          | varchar(50)     | NOT NULL |     
+ - waktu_mulai          | datetime        | NOT NULL |     
+ - waktu_selesai        | datetime        | NOT NULL |     
+ - durasi_menit         | int(11)         | NOT NULL |     
+
+

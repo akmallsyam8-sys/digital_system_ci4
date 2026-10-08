@@ -1,0 +1,34 @@
+=============================================================================
+           CATATAN PROGRES & ROADMAP SIKADU KE GOOGLE PLAY STORE
+=============================================================================
+
+STATUS SAAT INI (Update Terakhir: Oktober 2026):
+Aplikasi Sikadu Nurul Iman saat ini berstatus "Sedang Ditinjau" (In Review) di Google Play Console untuk tahap Pengujian Tertutup (Closed Testing).
+
+-----------------------------------------------------------------------------
+[✔] APA SAJA YANG SUDAH KITA KERJAKAN HARI INI:
+1. UI/UX Responsif HP: Merapikan padding layar, tombol Tambah, dan memastikan semua tabel di panel (admin, guru, siswa) bisa di-scroll mendatar (text-nowrap) agar tidak merusak tampilan HP.
+2. Keamanan & Kebersihan: Menghapus puluhan file "scratch" dan file-file sampah yang berbahaya jika diakses lewat URL.
+3. Kebijakan Privasi: Membuat halaman privacy.html (dan sudah di-upload ke hosting) sebagai syarat mutlak Google.
+4. Google Play Console: Berhasil mengisi SEMUA formulir kuesioner, upload aset gambar (Icon 512x512, Banner 1024x500, Screenshot), upload file .aab, dan merilis aplikasi ke jalur Pengujian Tertutup.
+
+-----------------------------------------------------------------------------
+[⏳] APA YANG HARUS DILAKUKAN SELANJUTNYA (LANGKAH KE DEPAN):
+
+TAHAP 1: Menunggu Review Google (1-7 Hari Kerja)
+- Santai dulu. Tunggu email notifikasi dari Google bahwa aplikasi sudah disetujui.
+- Tidak perlu build/upload file .aab baru meskipun ada perbaikan kodingan di web (karena perbaikan web di cPanel akan langsung tembus ke aplikasi secara otomatis).
+
+TAHAP 2: Memulai Masa Pengujian 14 Hari
+- Jika sudah disetujui, buka menu "Pengujian Tertutup" > tab "Penguji" di Play Console.
+- Salin "Link/Tautan Bergabung" (Opt-in Link) yang muncul di sana.
+- Bagikan link tersebut ke 20 orang pemilik email yang sudah didaftarkan.
+- Minta 20 orang tersebut untuk klik link, instal aplikasi Sikadu, dan biarkan aplikasi terinstal di HP mereka selama 14 hari penuh.
+
+TAHAP 3: Mengajukan Rilis Publik (Production)
+- Setelah 20 orang berhasil menguji selama 14 hari tanpa putus, tombol "Ajukan permohonan ke Produksi" di Dashboard Google Play Console akan menyala.
+- Klik tombol tersebut, jawab beberapa pertanyaan singkat, dan aplikasi Sikadu akan resmi rilis ke publik (bisa di-search di Play Store)!
+
+=============================================================================
+Bebas rombak UI/UX atau kodingan web dari cPanel/Hosting sesuka hati tanpa perlu takut merusak aplikasi Android yang sedang ditinjau!
+=============================================================================

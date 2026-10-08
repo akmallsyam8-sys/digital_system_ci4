@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.akademikynia.nuruliman.twa",
+        "sha256_cert_fingerprints": ["FA:2D:24:77:21:37:78:95:03:EF:38:E6:FE:0D:2F:0E:B1:B7:D8:33:6B:A6:E4:CD:73:B1:3D:E9:E3:7B:7C:B4"]
+      }
+    }]

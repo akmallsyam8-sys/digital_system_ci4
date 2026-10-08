@@ -1,0 +1,255 @@
+<?= view('layout/header') ?>
+<?= view('layout/sidebar') ?>
+
+<div class="content-wrapper" id="app">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> Data Guru BK</h3>
+            <p class="text-muted mb-0">Kelola akun guru bimbingan konseling.</p>
+        </div>
+        <div>
+            <button class="btn btn-elegant shadow-sm" @click="openAdd">
+                <i class="bi bi-person-plus-fill me-1"></i> Tambah Guru BK
+            </button>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
+        <div class="card-body p-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" v-model="filters.keyword" class="form-control border-start-0 ps-0" placeholder="Cari nama atau username guru bk..." @input="queueFetch">
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+        <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+            <h5 class="fw-bold text-dark"><i class="bi bi-list-ul text-primary me-2"></i> Daftar Guru BK</h5>
+        </div>
+        <div class="card-body px-4 pb-4 mt-2">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-nowrap">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="50" class="border-0 rounded-start-2 text-center">No</th>
+                            <th class="border-0">Nama Lengkap</th>
+                            <th class="border-0">Username</th>
+                            <th width="150" class="border-0 rounded-end-2 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        <tr v-for="(s, idx) in rows" :key="s.id">
+                            <td class="text-center text-muted">{{ idx + 1 }}</td>
+                            <td>
+                                <div class="d-flex align-items-center fw-medium text-dark">
+                                    <i class="bi bi-person-circle text-muted me-3" style="font-size: 30px;"></i>
+                                    {{ s.nama }}
+                                </div>
+                            </td>
+                            <td class="text-muted"><i class="bi bi-at"></i>{{ s.username }}</td>
+                            <td class="text-center">
+                                <button class="btn btn-light btn-sm rounded-circle me-2 shadow-sm text-primary" @click="openEdit(s)" title="Edit">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn btn-light btn-sm rounded-circle shadow-sm text-danger" @click="deleteData(s)" title="Hapus">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr v-if="rows.length === 0">
+                            <td colspan="4" class="text-center py-5">
+                                <div class="text-muted mb-2"><i class="bi bi-people fs-1"></i></div>
+                                <h6 class="fw-semibold">Belum ada data guru bk</h6>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL ================= -->
+    <div class="modal fade" id="modalForm" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form @submit.prevent="saveData">
+                    <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold">{{ form.id ? 'Edit Guru BK' : 'Tambah Guru BK Baru' }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" v-model="form.id">
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" v-model="form.username" class="form-control rounded-3" id="user" placeholder="Username" required>
+                            <label for="user">Username</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" v-model="form.nama" class="form-control rounded-3" id="nama" placeholder="Nama Lengkap" required>
+                            <label for="nama">Nama Lengkap</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" v-model="form.password" class="form-control rounded-3" id="pass" placeholder="Password" :required="!form.id">
+                            <label for="pass">Password <span v-if="form.id">(Kosongkan jika tidak diubah)</span></label>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+                        <button type="button" class="btn btn-light rounded-3 fw-medium" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-elegant px-4 rounded-3" :disabled="saving">
+                            <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>
+                            Simpan Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="<?= base_url('js/vue.global.prod.js') ?>"></script>
+<script>
+const { createApp } = Vue;
+
+createApp({
+    data() {
+        return {
+            rows: [],
+            filters: {
+                keyword: ''
+            },
+            form: {
+                id: '',
+                username: '',
+                nama: '',
+                password: ''
+            },
+            saving: false,
+            debounceTimer: null,
+            api: {
+                data: '<?= base_url('admin/gurubk/data') ?>',
+                save: '<?= base_url('admin/gurubk/save') ?>',
+                del: '<?= base_url('admin/gurubk/delete') ?>'
+            }
+        };
+    },
+    mounted() {
+        this.fetchData();
+    },
+    methods: {
+        showAlert(message, type = 'alert-info') {
+            const icon = type.includes('danger') ? 'error' : (type.includes('success') ? 'success' : 'info');
+            Swal.fire({
+                icon: icon,
+                title: icon === 'success' ? 'Sukses' : (icon === 'error' ? 'Gagal' : 'Info'),
+                text: message,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        },
+        openAdd() {
+            this.form = { id: '', username: '', nama: '', password: '' };
+            this.showModal();
+        },
+        openEdit(s) {
+            this.form = {
+                id: s.id,
+                username: s.username || '',
+                nama: s.nama || '',
+                password: ''
+            };
+            this.showModal();
+        },
+        async saveData() {
+            this.saving = true;
+            const form = new FormData();
+            form.append('id', this.form.id || '');
+            form.append('username', this.form.username || '');
+            form.append('nama', this.form.nama || '');
+            form.append('password', this.form.password || '');
+
+            try {
+                const res = await fetch(this.api.save, {
+                    method: 'POST',
+                    body: form
+                });
+                const data = await res.json();
+                if (!data.ok) {
+                    this.showAlert(data.message || 'Gagal menyimpan data.', 'alert-danger');
+                } else {
+                    this.hideModal();
+                    this.fetchData();
+                    this.showAlert('Data guru bk berhasil disimpan.', 'alert-success');
+                }
+            } catch(e) {
+                this.showAlert('Terjadi kesalahan.', 'alert-danger');
+            } finally {
+                this.saving = false;
+            }
+        },
+        async deleteData(s) {
+            Swal.fire({
+                title: 'Hapus data?',
+                text: "Data yang dihapus tidak dapat dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const form = new FormData();
+                    form.append('id', s.id);
+
+                    const res = await fetch(this.api.del, {
+                        method: 'POST',
+                        body: form
+                    });
+                    const data = await res.json();
+                    if (!data.ok) {
+                        this.showAlert(data.message || 'Gagal menghapus data.', 'alert-danger');
+                        return;
+                    }
+                    this.fetchData();
+                    this.showAlert('Data telah dihapus.', 'alert-success');
+                }
+            });
+        },
+        async fetchData() {
+            const params = new URLSearchParams();
+            if (this.filters.keyword) params.append('keyword', this.filters.keyword);
+
+            const res = await fetch(this.api.data + '?' + params.toString());
+            const data = await res.json();
+            this.rows = data.data || [];
+        },
+        queueFetch() {
+            clearTimeout(this.debounceTimer);
+            this.debounceTimer = setTimeout(() => {
+                this.fetchData();
+            }, 250);
+        },
+        showModal() {
+            const modalEl = document.getElementById('modalForm');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+        },
+        hideModal() {
+            const modalEl = document.getElementById('modalForm');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.hide();
+        }
+    }
+}).mount('#app');
+</script>
+
+<?= view('layout/footer') ?>
+
+
