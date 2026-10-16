@@ -9,10 +9,10 @@ class StatusSiswa extends \App\Controllers\GuruBK
 {
     public function index()
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $session = session();
-        if (!$session->get('login') || $session->get('role') !== 'gurubk') {
+        if (!$session->get('login') || !in_array($session->get('role'), ['gurubk', 'guru'])) {
             return redirect()->to(base_url('login'));
         }
 
@@ -42,17 +42,17 @@ class StatusSiswa extends \App\Controllers\GuruBK
 
     public function update(): ResponseInterface
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $session = session();
-        if (!$session->get('login') || $session->get('role') !== 'gurubk') {
+        if (!$session->get('login') || !in_array($session->get('role'), ['gurubk', 'guru'])) {
             return $this->response->setJSON(['ok' => false, 'message' => 'Unauthorized']);
         }
 
         $id = $this->request->getPost('id');
         $status = $this->request->getPost('status');
 
-        if (!in_array($status, ['aktif', 'sakit', 'izin'])) {
+        if (!in_array($status, ['aktif', 'sakit', 'izin', 'pulang'])) {
             return $this->response->setJSON(['ok' => false, 'message' => 'Status tidak valid']);
         }
 
@@ -63,7 +63,7 @@ class StatusSiswa extends \App\Controllers\GuruBK
         $db->table('tb_siswa')->where('id', $id)->update(['status_absen' => $status]);
         
         $today = date('Y-m-d');
-        if (in_array($status, ['sakit', 'izin'])) {
+        if (in_array($status, ['sakit', 'izin', 'pulang'])) {
             $cek = $db->table('tb_presensi_siswa')
                       ->where('id_siswa', $id)
                       ->where('tanggal', $today)
@@ -88,11 +88,11 @@ class StatusSiswa extends \App\Controllers\GuruBK
             }
         } else {
             // status is 'aktif'
-            // If there's a sakit/izin record for today in tb_presensi_siswa, remove it
+            // If there's a sakit/izin/pulang record for today in tb_presensi_siswa, remove it
             $db->table('tb_presensi_siswa')
                ->where('id_siswa', $id)
                ->where('tanggal', $today)
-               ->whereIn('status', ['sakit', 'izin'])
+               ->whereIn('status', ['sakit', 'izin', 'pulang'])
                ->delete();
         }
         

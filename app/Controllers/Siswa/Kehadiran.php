@@ -34,9 +34,11 @@ class Kehadiran extends \App\Controllers\Siswa {
                     GROUP BY status
                 ", [$id_siswa, $j['id_jadwal'], $tahun_aktif['id']])->getResultArray();
                 
-                $stat = ['Hadir'=>0, 'Izin'=>0, 'Sakit'=>0, 'Alpa'=>0, 'Bolos'=>0, 'TotalPertemuan'=>0];
+                $stat = ['Hadir'=>0, 'Izin'=>0, 'Sakit'=>0, 'Pulang'=>0, 'Alpa'=>0, 'Bolos'=>0, 'TotalPertemuan'=>0];
                 foreach ($absen as $a) {
-                    $stat[$a['status']] = $a['total'];
+                    if (isset($stat[$a['status']])) {
+                        $stat[$a['status']] = $a['total'];
+                    }
                     $stat['TotalPertemuan'] += $a['total'];
                 }
                 

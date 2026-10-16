@@ -25,7 +25,7 @@ class AbsensiAgenda extends \App\Controllers\GuruBK
 
     public function dispensasi()
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $db = \Config\Database::connect();
         $builder = $db->table('tb_siswa');
@@ -58,7 +58,7 @@ class AbsensiAgenda extends \App\Controllers\GuruBK
 
     public function saveDispensasiAjax()
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $id_siswa = $this->request->getPost('id_siswa');
         $status = $this->request->getPost('status'); // 'haid' or 'aktif'
@@ -67,12 +67,20 @@ class AbsensiAgenda extends \App\Controllers\GuruBK
             $tanggal_mulai = $this->request->getPost('tanggal_mulai');
             $tanggal_selesai = $this->request->getPost('tanggal_selesai');
             
+            // Ambil ID Guru BK: jika yang input guru biasa, ambil ID pertama dari tb_gurubk agar foreign key tetap aman
+            $id_guru_bk = (session()->get('role') === 'gurubk') ? session()->get('id') : 1;
+            if (session()->get('role') !== 'gurubk') {
+                $db = \Config\Database::connect();
+                $firstBK = $db->table('tb_gurubk')->select('id')->orderBy('id', 'ASC')->get(1)->getRowArray();
+                if ($firstBK) { $id_guru_bk = $firstBK['id']; }
+            }
+
             $data = [
                 'id_siswa' => $id_siswa,
                 'tanggal_mulai' => $tanggal_mulai,
                 'tanggal_selesai' => $tanggal_selesai,
                 'alasan' => 'Haid',
-                'id_guru_bk' => session()->get('id')
+                'id_guru_bk' => $id_guru_bk
             ];
             
             $active = $this->dispenModel->where('id_siswa', $id_siswa)
@@ -94,15 +102,23 @@ class AbsensiAgenda extends \App\Controllers\GuruBK
 
     public function saveDispensasi()
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $id = $this->request->getPost('id');
+
+        $id_guru_bk = (session()->get('role') === 'gurubk') ? session()->get('id') : 1;
+        if (session()->get('role') !== 'gurubk') {
+            $db = \Config\Database::connect();
+            $firstBK = $db->table('tb_gurubk')->select('id')->orderBy('id', 'ASC')->get(1)->getRowArray();
+            if ($firstBK) { $id_guru_bk = $firstBK['id']; }
+        }
+
         $data = [
             'id_siswa' => $this->request->getPost('id_siswa'),
             'tanggal_mulai' => $this->request->getPost('tanggal_mulai'),
             'tanggal_selesai' => $this->request->getPost('tanggal_selesai'),
             'alasan' => $this->request->getPost('alasan'),
-            'id_guru_bk' => session()->get('id')
+            'id_guru_bk' => $id_guru_bk
         ];
 
         if ($id) {
@@ -118,7 +134,7 @@ class AbsensiAgenda extends \App\Controllers\GuruBK
 
     public function deleteDispensasi($id)
     {
-        if ($redirect = $this->requireGuruBK()) { return $redirect; }
+        if ($redirect = $this->requireGuruOrBK()) { return $redirect; }
 
         $this->dispenModel->delete($id);
         session()->setFlashdata('success', 'Data dispensasi berhasil dihapus.');

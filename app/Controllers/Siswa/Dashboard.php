@@ -35,9 +35,13 @@ class Dashboard extends \App\Controllers\Siswa
                              
         $persentaseHadir = $totalPresensi > 0 ? round(($kehadiranHadir / $totalPresensi) * 100) : 0;
         
+        $siswa = $db->table('tb_siswa')->where('id', $id_siswa)->get()->getRowArray();
+        $status_absen = $siswa['status_absen'] ?? 'aktif';
+
         return view('siswa/dashboard', [
             'poin_data' => $poin_data,
             'nama_siswa' => $nama_siswa,
+            'status_absen' => $status_absen,
             'tugasSelesai' => $tugasSelesai,
             'persentaseHadir' => $persentaseHadir
         ]);

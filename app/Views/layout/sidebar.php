@@ -232,6 +232,20 @@ $seg3 = $uri->getSegment(3);
         <i class="bi bi-file-earmark-medical"></i> E-Raport
     </a>
 
+    <!-- MENU DISPENSASI (GURU) -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuDispensasiGuru')">
+        <span><i class="bi bi-file-medical"></i> Menu Dispensasi</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuDispensasiGuru">
+        <a href="<?= base_url('gurubk/status_siswa') ?>" class="<?= ($seg1 === 'gurubk' && $seg2 === 'status_siswa') ? 'active' : '' ?>">
+            <i class="bi bi-toggle-on"></i> Status Izin/Sakit/Pulang
+        </a>
+        <a href="<?= base_url('gurubk/absensi-agenda/dispensasi') ?>" class="<?= ($seg1 === 'gurubk' && $seg2 === 'absensi-agenda' && $seg3 === 'dispensasi') ? 'active' : '' ?>">
+            <i class="bi bi-bandaid"></i> Dispensasi (Haid)
+        </a>
+    </div>
+
     <a href="<?= base_url('guru/settings') ?>" class="<?= ($seg1 === 'guru' && $seg2 === 'settings') ? 'active' : '' ?>">
         <i class="bi bi-gear-fill"></i> Settings
     </a>

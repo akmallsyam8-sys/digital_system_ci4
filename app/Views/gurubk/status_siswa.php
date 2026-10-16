@@ -78,6 +78,7 @@
                                     <option value="aktif" :selected="(statusCache[s.id] || s.status_absen) === 'aktif'">🟢 Aktif (Hadir Normal)</option>
                                     <option value="sakit" :selected="(statusCache[s.id] || s.status_absen) === 'sakit'">🟡 Sedang Sakit</option>
                                     <option value="izin" :selected="(statusCache[s.id] || s.status_absen) === 'izin'">🔵 Sedang Izin</option>
+                                    <option value="pulang" :selected="(statusCache[s.id] || s.status_absen) === 'pulang'">🟣 Sedang Pulang (Pondok)</option>
                                 </select>
                             </td>
                         </tr>
@@ -125,6 +126,7 @@ createApp({
             const current = this.statusCache[id] || initialStatus;
             if (current === 'sakit') return 'bg-warning bg-opacity-25 text-dark';
             if (current === 'izin') return 'bg-info bg-opacity-25 text-dark';
+            if (current === 'pulang') return 'bg-purple bg-opacity-10 text-primary border border-primary border-opacity-25 fw-bold';
             return 'bg-success bg-opacity-10 text-success';
         },
         async updateStatus(id, event) {

@@ -34,26 +34,32 @@
                                 <div class="progress-bar <?= $r['statistik']['Persentase'] >= 75 ? 'bg-success' : 'bg-danger' ?>" role="progressbar" style="width: <?= $r['statistik']['Persentase'] ?>%;"></div>
                             </div>
                             
-                            <div class="row text-center g-2 small">
-                                <div class="col-3">
+                            <div class="row text-center g-1 small">
+                                <div class="col">
                                     <div class="border rounded p-1">
                                         <div class="fw-bold text-success"><?= $r['statistik']['Hadir'] ?></div>
                                         <div class="text-muted" style="font-size:0.75rem;">Hadir</div>
                                     </div>
                                 </div>
-                                <div class="col-3">
+                                <div class="col">
                                     <div class="border rounded p-1">
                                         <div class="fw-bold text-warning"><?= $r['statistik']['Izin'] ?></div>
                                         <div class="text-muted" style="font-size:0.75rem;">Izin</div>
                                     </div>
                                 </div>
-                                <div class="col-3">
+                                <div class="col">
                                     <div class="border rounded p-1">
                                         <div class="fw-bold text-info"><?= $r['statistik']['Sakit'] ?></div>
                                         <div class="text-muted" style="font-size:0.75rem;">Sakit</div>
                                     </div>
                                 </div>
-                                <div class="col-3">
+                                <div class="col">
+                                    <div class="border rounded p-1">
+                                        <div class="fw-bold text-secondary"><?= $r['statistik']['Pulang'] ?></div>
+                                        <div class="text-muted" style="font-size:0.75rem;">Pulang</div>
+                                    </div>
+                                </div>
+                                <div class="col">
                                     <div class="border rounded p-1">
                                         <div class="fw-bold text-danger"><?= $r['statistik']['Alpa'] ?></div>
                                         <div class="text-muted" style="font-size:0.75rem;">Alpa</div>

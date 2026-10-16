@@ -152,10 +152,24 @@
                 <h2 class="fw-bold mb-1">Selamat Datang, <?= esc($nama_siswa ?? 'Siswa') ?>! 👋</h2>
                 <p class="mb-0 opacity-90 fs-6">Tetap semangat belajar dan raih mimpimu hari ini.</p>
             </div>
-            <div style="z-index: 1;">
-                <span class="badge bg-white text-primary px-3 py-2 rounded-pill fs-6 shadow-sm">
-                    <i class="bi bi-person-check-fill me-1"></i> Pelajar Aktif
-                </span>
+            <div style="z-index: 1;" class="d-flex align-items-center gap-2">
+                <?php if (($status_absen ?? 'aktif') === 'pulang'): ?>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6 shadow-sm border border-white">
+                        <i class="bi bi-house-door-fill me-1"></i> Sedang Izin Pulang
+                    </span>
+                <?php elseif (($status_absen ?? 'aktif') === 'sakit'): ?>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6 shadow-sm">
+                        <i class="bi bi-bandaid me-1"></i> Sedang Sakit
+                    </span>
+                <?php elseif (($status_absen ?? 'aktif') === 'izin'): ?>
+                    <span class="badge bg-info text-dark px-3 py-2 rounded-pill fs-6 shadow-sm">
+                        <i class="bi bi-info-circle me-1"></i> Sedang Izin
+                    </span>
+                <?php else: ?>
+                    <span class="badge bg-white text-primary px-3 py-2 rounded-pill fs-6 shadow-sm">
+                        <i class="bi bi-building-check me-1"></i> Aktif di Pondok
+                    </span>
+                <?php endif; ?>
             </div>
         </div>
 

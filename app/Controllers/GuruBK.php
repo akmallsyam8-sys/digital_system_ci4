@@ -12,4 +12,13 @@ class GuruBK extends BaseController
         }
         return null;
     }
+
+    protected function requireGuruOrBK()
+    {
+        $session = session();
+        if (!$session->get('login') || !in_array($session->get('role'), ['gurubk', 'guru'])) {
+            return redirect()->to(base_url('login'));
+        }
+        return null;
+    }
 }

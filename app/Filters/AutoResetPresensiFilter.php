@@ -62,8 +62,8 @@ class AutoResetPresensiFilter implements FilterInterface
                 
                 $db = \Config\Database::connect();
 
-                // 1. OTOMATISASI IZIN / SAKIT (Smart Toggle)
-                $siswaIzinSakit = $db->table('tb_siswa')->whereIn('status_absen', ['sakit', 'izin'])->get()->getResultArray();
+                // 1. OTOMATISASI IZIN / SAKIT / PULANG (Smart Toggle)
+                $siswaIzinSakit = $db->table('tb_siswa')->whereIn('status_absen', ['sakit', 'izin', 'pulang'])->get()->getResultArray();
                 foreach($siswaIzinSakit as $s) {
                     $cek = $db->table('tb_presensi_siswa')->where('id_siswa', $s['id'])->where('tanggal', $today)->get()->getRowArray();
                     if (!$cek) {
@@ -80,7 +80,7 @@ class AutoResetPresensiFilter implements FilterInterface
                 // 2. Update status presensi hari ini yang belum tap keluar menjadi Bolos
                 $db->table('tb_presensi_siswa')
                    ->where('tanggal', $today)
-                   ->whereNotIn('status', ['sakit', 'izin'])
+                   ->whereNotIn('status', ['sakit', 'izin', 'pulang'])
                    ->groupStart()
                        ->where('jam_keluar IS NULL', null, false)
                        ->orWhere('jam_keluar', '00:00:00')

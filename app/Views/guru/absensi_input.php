@@ -47,7 +47,7 @@
                                 <tr>
                                     <th width="50" class="border-0 rounded-start-2 text-center">No</th>
                                     <th class="border-0">Nama Siswa</th>
-                                    <th class="border-0 text-center" width="400">Kehadiran</th>
+                                    <th class="border-0 text-center" width="460">Kehadiran</th>
                                     <th class="border-0 rounded-end-2">Catatan</th>
                                 </tr>
                             </thead>
@@ -126,7 +126,7 @@ createApp({
     data() {
         return {
             siswaList: <?= json_encode($siswa) ?>,
-            statuses: ['Hadir', 'Izin', 'Sakit', 'Alpa', 'Bolos'],
+            statuses: ['Hadir', 'Izin', 'Sakit', 'Pulang', 'Alpa', 'Bolos'],
             saving: false,
             rfidInput: '',
             rfidMessage: '',
@@ -162,7 +162,7 @@ createApp({
             
             if (student) {
                 if (student.is_locked) {
-                    this.rfidMessage = `Gagal: ${student.nama} sedang berhalangan (Izin/Sakit).`;
+                    this.rfidMessage = `Gagal: ${student.nama} sedang berhalangan (${student.status_pelajaran}).`;
                     this.rfidMessageType = 'alert-warning text-dark';
                 } else {
                     student.status_pelajaran = 'Hadir';
@@ -192,12 +192,14 @@ createApp({
                 if (status === 'Hadir') return 'btn-outline-primary';
                 if (status === 'Izin') return 'btn-outline-warning';
                 if (status === 'Sakit') return 'btn-outline-info';
+                if (status === 'Pulang') return 'btn-outline-secondary';
                 if (status === 'Alpa') return 'btn-outline-danger';
                 if (status === 'Bolos') return 'btn-outline-dark';
             }
             if (status === 'Hadir') return 'btn-primary';
             if (status === 'Izin') return 'btn-warning text-dark';
             if (status === 'Sakit') return 'btn-info text-dark';
+            if (status === 'Pulang') return 'btn-secondary text-white';
             if (status === 'Alpa') return 'btn-danger';
             if (status === 'Bolos') return 'btn-dark';
         }

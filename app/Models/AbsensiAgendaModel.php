@@ -76,8 +76,8 @@ class AbsensiAgendaModel extends Model
             $row['total_sakit'] = $totalSakit;
             $row['total_izin'] = $totalIzin;
             
-            if ($row['has_dispen'] > 0) {
-                $status = 'dispensasi';
+            if ($row['has_dispen'] > 0 || $row['status_absen'] === 'pulang') {
+                $status = ($row['status_absen'] === 'pulang') ? 'pulang' : 'dispensasi';
                 $row['total_alpa'] = 0;
             } else {
                 $row['total_alpa'] = $totalAgenda - $row['total_hadir'] - $totalSakit - $totalIzin;
@@ -180,8 +180,8 @@ class AbsensiAgendaModel extends Model
             $row['total_sakit'] = $totalSakit;
             $row['total_izin'] = $totalIzin;
             
-            if ($row['has_dispen'] > 0) {
-                $status = 'dispensasi';
+            if ($row['has_dispen'] > 0 || $row['status_absen'] === 'pulang') {
+                $status = ($row['status_absen'] === 'pulang') ? 'pulang' : 'dispensasi';
                 $row['total_alpa'] = 0;
             } else {
                 $row['total_alpa'] = $totalAgenda - $row['total_hadir'] - $totalSakit - $totalIzin;

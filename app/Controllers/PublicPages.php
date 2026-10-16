@@ -504,8 +504,8 @@ class PublicPages extends BaseController
                 } elseif (isset($dispenMap[$sid])) {
                     $siswa['alasan_dispen'] = $dispenMap[$sid];
                     $dataDispen[] = $siswa;
-                } elseif (in_array($siswa['status_absen'], ['sakit', 'izin'])) {
-                    $siswa['alasan_dispen'] = ucfirst($siswa['status_absen']);
+                } elseif (in_array($siswa['status_absen'], ['sakit', 'izin', 'pulang'])) {
+                    $siswa['alasan_dispen'] = ($siswa['status_absen'] === 'pulang') ? 'Izin Pulang' : ucfirst($siswa['status_absen']);
                     $dataDispen[] = $siswa;
                 } else {
                     $dataBelumTap[] = $siswa;

@@ -78,10 +78,10 @@ class Absensi extends \App\Controllers\Guru {
 
             $is_locked = false;
             $status_bk = null;
-            if ($cek_bk && in_array(strtolower($cek_bk['status']), ['izin', 'sakit'])) {
+            if ($cek_bk && in_array(strtolower($cek_bk['status']), ['izin', 'sakit', 'pulang'])) {
                 $status_bk = ucfirst(strtolower($cek_bk['status']));
                 $is_locked = true;
-            } elseif (in_array(strtolower($s['status_absen']), ['izin', 'sakit'])) {
+            } elseif (in_array(strtolower($s['status_absen']), ['izin', 'sakit', 'pulang'])) {
                 $status_bk = ucfirst(strtolower($s['status_absen']));
                 $is_locked = true;
             }
@@ -100,7 +100,7 @@ class Absensi extends \App\Controllers\Guru {
                 $s['catatan'] = '';
             }
             
-            // Kunci jika dari BK statusnya Izin/Sakit, supaya guru tidak sembarangan mengubah jadi Hadir
+            // Kunci jika dari BK statusnya Izin/Sakit/Pulang, supaya guru tidak sembarangan mengubah jadi Hadir
             $s['is_locked'] = $is_locked;
         }
 
