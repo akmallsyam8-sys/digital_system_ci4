@@ -26,13 +26,18 @@ class Dashboard extends \App\Controllers\GuruBK
         // Ambil data presensi hari ini
         $hariIni = date('Y-m-d');
         $hadir = $presensiModel->where('tanggal', $hariIni)->countAllResults();
+        $absen = max(0, $totalSiswa - $hadir);
         
-        $absen = $totalSiswa - $hadir;
+        $db = \Config\Database::connect();
+        $totalPelanggaran = $db->table('tb_pelanggaran_siswa')->countAllResults();
+        $totalPenghargaan = $db->table('tb_penghargaan_siswa')->countAllResults();
 
         return view('gurubk/dashboard', [
             'totalSiswa' => $totalSiswa,
             'hadir' => $hadir,
-            'absen' => $absen > 0 ? $absen : 0
+            'absen' => $absen,
+            'totalPelanggaran' => $totalPelanggaran,
+            'totalPenghargaan' => $totalPenghargaan
         ]);
     }
 }

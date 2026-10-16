@@ -1,24 +1,32 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-tags text-primary me-2"></i> Bidang Ilmu</h3>
-            <p class="text-muted mb-0">Kelola rumpun/bidang ilmu mata pelajaran.</p>
+            <h3 class="m-0"><i class="bi bi-tags me-2"></i> Bidang Ilmu</h3>
+            <p>Kelola rumpun/bidang ilmu mata pelajaran.</p>
         </div>
         <div>
-            <button class="btn btn-primary shadow-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalBidang">
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalBidang">
                 <i class="bi bi-plus-circle me-1"></i> Tambah Bidang Ilmu
             </button>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>
         
-        <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
+        <div class="card border-0 shadow-sm rounded-4 mb-5 bg-white">
             <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                 <h5 class="fw-bold text-dark"><i class="bi bi-list-ul text-primary me-2"></i> Daftar Bidang Ilmu</h5>
             </div>

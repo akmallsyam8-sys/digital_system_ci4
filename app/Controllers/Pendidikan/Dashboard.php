@@ -12,6 +12,18 @@ class Dashboard extends \App\Controllers\Pendidikan
             return $redirect;
         }
 
-        return view('pendidikan/dashboard');
+        $db = \Config\Database::connect();
+        
+        $totalKelas = $db->table('tb_kelas')->countAllResults();
+        $totalSiswa = $db->table('tb_siswa')->countAllResults();
+        $totalMapel = $db->table('tb_mata_pelajaran')->countAllResults();
+        $totalJadwal = $db->table('tb_jadwal_mengajar')->countAllResults();
+
+        return view('pendidikan/dashboard', [
+            'totalKelas' => $totalKelas,
+            'totalSiswa' => $totalSiswa,
+            'totalMapel' => $totalMapel,
+            'totalJadwal' => $totalJadwal
+        ]);
     }
 }

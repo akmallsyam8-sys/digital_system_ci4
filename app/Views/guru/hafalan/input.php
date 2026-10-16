@@ -1,48 +1,76 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
-<div class="content-wrapper" id="app">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> Setor Hafalan</h3>
-            <p class="text-muted mb-0">Kelola riwayat hafalan Quran (Tahfidz) untuk siswa bersangkutan.</p>
-        </div>
-        <div>
-            <a href="<?= base_url('guru/hafalan') ?>" class="btn btn-light rounded-3 fw-medium shadow-sm">
-                <i class="bi bi-arrow-left"></i> Kembali
-            </a>
-        </div>
-    </div>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+.hafalan-tabs-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+}
+.hafalan-tabs-nav::-webkit-scrollbar {
+    height: 4px;
+}
+.hafalan-tabs-nav::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+</style>
 
-    <!-- PROFIL SISWA -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4 d-flex align-items-center">
-            <img src="<?= $siswa['gambar'] ? base_url('uploads/siswa/'.$siswa['gambar']) : base_url('images/default.png') ?>" 
-                 class="rounded-circle me-4 shadow" style="width:80px; height:80px; object-fit:cover;" 
-                 onerror="this.src='https://ui-avatars.com/api/?name=<?= urlencode($siswa['nama']) ?>&background=random'">
-            <div>
-                <h4 class="fw-bold mb-1"><?= esc($siswa['nama']) ?></h4>
-                <div class="text-muted">
-                    <span class="me-3"><i class="bi bi-credit-card me-1"></i> NIS: <?= esc($siswa['nis']) ?></span>
-                    <span><i class="bi bi-tags me-1"></i> <?= esc($siswa['nama_program'] ?? '-') ?></span>
-                </div>
+<div class="content-wrapper" id="app">
+    <div class="page-header-card mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-black bg-opacity-20 text-white rounded-pill px-3 py-2 mb-2">
+                    <i class="bi bi-book me-1"></i> Hafalan Santri
+                </span>
+                <h3 class="page-title text-white mb-2">Setor Hafalan: <?= esc($siswa['nama']) ?></h3>
+                <p class="page-subtitle text-white-50 mb-0">NIS: <?= esc($siswa['nis']) ?> &bull; Program: <?= esc($siswa['nama_program'] ?? '-') ?></p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="<?= base_url('guru/hafalan') ?>" class="btn btn-light rounded-pill px-4 shadow-sm fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
+                </a>
             </div>
         </div>
     </div>
 
-    <?php if(!empty($jenis_hafalan)): ?>
-    
-    <!-- TABS JENIS HAFALAN -->
-    <ul class="nav nav-pills mb-4 border-bottom pb-2">
-        <li class="nav-item me-2" v-for="(jenis, index) in jenisHafalan" :key="jenis.id">
-            <a class="nav-link rounded-pill shadow-sm fw-medium" 
-               :class="activeJenisId == jenis.id ? 'active btn-primary' : 'bg-white text-dark'" 
-               href="#" @click.prevent="activeJenisId = jenis.id">
-                <i class="bi bi-tags-fill me-1"></i> {{ jenis.nama_jenis }}
-            </a>
-        </li>
-        <li v-if="jenisHafalan.length === 0" class="nav-item text-muted">Belum ada Jenis Hafalan diatur.</li>
-    </ul>
+    <div class="px-2 px-md-4">
+        <!-- PROFIL SISWA -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4 d-flex align-items-center">
+                <img src="<?= $siswa['gambar'] ? base_url('uploads/siswa/'.$siswa['gambar']) : base_url('images/default.png') ?>" 
+                     class="rounded-circle me-3 me-md-4 shadow-sm" style="width:70px; height:70px; object-fit:cover;" 
+                     onerror="this.src='https://ui-avatars.com/api/?name=<?= urlencode($siswa['nama']) ?>&background=random'">
+                <div>
+                    <h5 class="fw-bold mb-1 text-dark"><?= esc($siswa['nama']) ?></h5>
+                    <div class="text-muted small">
+                        <span class="me-3"><i class="bi bi-credit-card me-1 text-primary"></i> NIS: <?= esc($siswa['nis']) ?></span>
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill px-3 py-1"><?= esc($siswa['nama_program'] ?? '-') ?></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <?php if(!empty($jenis_hafalan)): ?>
+        
+        <!-- TABS JENIS HAFALAN -->
+        <ul class="nav nav-pills mb-4 hafalan-tabs-nav">
+            <li class="nav-item me-2 flex-shrink-0" v-for="(jenis, index) in jenisHafalan" :key="jenis.id">
+                <a class="nav-link rounded-pill shadow-sm fw-medium px-4" 
+                   :class="activeJenisId == jenis.id ? 'active btn-primary' : 'bg-white text-dark'" 
+                   href="#" @click.prevent="activeJenisId = jenis.id">
+                    <i class="bi bi-tags-fill me-1"></i> {{ jenis.nama_jenis }}
+                </a>
+            </li>
+            <li v-if="jenisHafalan.length === 0" class="nav-item text-muted">Belum ada Jenis Hafalan diatur.</li>
+        </ul>
 
     <!-- DAFTAR BAGIAN & PROGRESS -->
     <div class="card border-0 shadow-sm rounded-4 mb-5" v-if="activeJenisId">
@@ -249,9 +277,9 @@
                 <h5 class="fw-bold text-dark">Belum Ada Target Hafalan</h5>
                 Siswa pada program ini belum memiliki target/jenis hafalan yang diatur oleh Admin.
             </div>
-        </div>
     </div>
     <?php endif; ?>
+    </div>
 </div>
 
 <script src="<?= base_url('js/vue.global.prod.js') ?>"></script>

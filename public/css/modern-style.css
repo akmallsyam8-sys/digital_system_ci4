@@ -106,6 +106,63 @@ body {
     border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+/* Universal Page Header Card Banner */
+.page-header-card {
+    background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #06b6d4 100%);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    color: white;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    z-index: 20;
+}
+.page-header-card .dropdown-menu {
+    z-index: 1055;
+}
+.page-header-card::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -30px;
+    width: 160px;
+    height: 160px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.page-header-card h2,
+.page-header-card h3,
+.page-header-card h4 {
+    color: #ffffff !important;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+.page-header-card p,
+.page-header-card small {
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+    .page-header-card {
+        padding: 1.15rem 1rem !important;
+        margin-bottom: 1rem !important;
+        border-radius: 12px !important;
+    }
+    .page-header-card h2,
+    .page-header-card h3,
+    .page-header-card h4 {
+        font-size: 1.2rem !important;
+    }
+    .page-header-card p,
+    .page-header-card small {
+        font-size: 0.82rem !important;
+    }
 }

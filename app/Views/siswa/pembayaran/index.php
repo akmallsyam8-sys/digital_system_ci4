@@ -1,0 +1,126 @@
+<?= view('layout/header') ?>
+<?= view('layout/sidebar') ?>
+
+<style>
+    .portal-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 85vh;
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+    }
+
+    .portal-iframe {
+        width: 100%;
+        height: 85vh;
+        border: none;
+        display: block;
+        background: #f8fafc;
+    }
+
+    .portal-loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: opacity 0.3s ease;
+    }
+
+    .portal-loader.fade-out {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+        .portal-wrapper {
+            border-radius: 14px;
+            min-height: 88vh;
+        }
+        .portal-iframe {
+            height: 88vh;
+        }
+    }
+</style>
+
+<div class="content-wrapper">
+    <div class="container-fluid px-2 px-md-4 py-3">
+        <!-- Header Halaman -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h4 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-wallet2 me-2 text-primary"></i>Informasi Tagihan & SPP
+                </h4>
+                <p class="text-muted small mb-0">
+                    Kartu SPP bulanan, tagihan pendidikan, dan bukti kuitansi pembayaran resmi (NIS: <strong><?= esc($nis) ?></strong>).
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 shadow-sm" onclick="reloadPortal()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
+                </button>
+                <a href="<?= esc($portalUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Buka Layar Penuh
+                </a>
+            </div>
+        </div>
+
+        <!-- Kontainer Iframe Portal -->
+        <div class="portal-wrapper">
+            <!-- Spinner Loading Animasi -->
+            <div id="portalLoader" class="portal-loader">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 2.8rem; height: 2.8rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Menghubungkan ke Sistem Keuangan...</h6>
+                <small class="text-muted">Memuat data kartu SPP NIS: <?= esc($nis) ?></small>
+            </div>
+
+            <!-- Iframe Menampilkan Kartu SPP Realtime dari Web Bayaran -->
+            <iframe 
+                id="paymentFrame"
+                class="portal-iframe" 
+                src="<?= esc($portalUrl) ?>"
+                allow="fullscreen"
+                loading="lazy"
+                onload="hidePortalLoader()">
+            </iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    function hidePortalLoader() {
+        const loader = document.getElementById('portalLoader');
+        if (loader) {
+            loader.classList.add('fade-out');
+            setTimeout(() => { loader.style.display = 'none'; }, 300);
+        }
+    }
+
+    function reloadPortal() {
+        const loader = document.getElementById('portalLoader');
+        const frame = document.getElementById('paymentFrame');
+        if (loader) {
+            loader.style.display = 'flex';
+            loader.classList.remove('fade-out');
+        }
+        if (frame) {
+            frame.src = frame.src;
+        }
+    }
+
+    // Pengaman jika koneksi membutuhkan waktu lebih dari 5 detik
+    setTimeout(hidePortalLoader, 5000);
+</script>
+
+<?= view('layout/footer') ?>

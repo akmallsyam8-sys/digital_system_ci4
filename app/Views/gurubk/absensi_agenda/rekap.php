@@ -1,28 +1,42 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-file-earmark-bar-graph text-primary me-2"></i> <?= $title ?></h3>
-            <p class="text-muted mb-0">Tinjau daftar siswa yang tidak hadir ibadah/agenda dan berikan poin.</p>
+            <h3 class="m-0"><i class="bi bi-file-earmark-bar-graph me-2"></i> <?= $title ?></h3>
+            <p>Tinjau daftar siswa yang tidak hadir ibadah/agenda harian dan berikan poin.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-calendar-range me-1"></i> <?= date('d M Y', strtotime($tanggal_mulai)) ?>
+            </span>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <?php if (session()->getFlashdata('success')) : ?>
-        <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center">
+        <div class="alert alert-success border-0 shadow-sm rounded-3 d-flex align-items-center">
             <i class="bi bi-check-circle-fill me-2 fs-5"></i>
             <span class="fw-medium"><?= session()->getFlashdata('success') ?></span>
         </div>
     <?php endif; ?>
     <?php if (session()->getFlashdata('error')) : ?>
-        <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger rounded-3 d-flex align-items-center">
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 d-flex align-items-center">
             <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
             <span class="fw-medium"><?= session()->getFlashdata('error') ?></span>
         </div>
     <?php endif; ?>
 
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
         <div class="card-body p-4">
             <form action="<?= $formAction ?>" method="get" class="row g-3 align-items-end">
                 <div class="col-lg-2 col-md-4">
@@ -201,6 +215,7 @@
         </form>
     </div>
     <?php endif; ?>
+    </div>
 </div>
 
 <script>

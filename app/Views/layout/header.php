@@ -9,8 +9,12 @@
     <link href="<?= base_url('css/bootstrap.min.css') ?>" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="<?= base_url('css/bootstrap-icons.css') ?>">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= base_url('css/modern-style.css') ?>">
+    <!-- Custom CSS with Cache Buster -->
+    <?php 
+    $cssFile = FCPATH . 'css/modern-style.css';
+    $cssVer  = file_exists($cssFile) ? filemtime($cssFile) : time();
+    ?>
+    <link rel="stylesheet" href="<?= base_url('css/modern-style.css?v=' . $cssVer) ?>">
     <!-- SweetAlert2 -->
     <script src="<?= base_url('js/sweetalert2.min.js') ?>"></script>
 
@@ -111,7 +115,7 @@
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('<?= base_url('service-worker.js') ?>').then(function(registration) {
+          navigator.serviceWorker.register('<?= base_url('service-worker.js?v=2.1') ?>').then(function(registration) {
             console.log('ServiceWorker registration successful with scope: ', registration.scope);
           }, function(err) {
             console.log('ServiceWorker registration failed: ', err);

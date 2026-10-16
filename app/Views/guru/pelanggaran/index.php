@@ -273,21 +273,31 @@
 @keyframes slideInFlash {
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+    .tab-pill-nav {
+        width: 100% !important;
+        overflow-x: auto;
+    }
 }
 </style>
 
 <div class="content-wrapper">
-
-    <!-- Hero Header -->
-    <div class="page-hero">
-        <div class="d-flex align-items-center gap-3" style="position:relative;z-index:1;">
-            <div class="hero-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <div>
-                <h4 class="fw-bold mb-1" style="font-size:1.25rem;">Lapor Pelanggaran Siswa</h4>
-                <p class="mb-0" style="opacity:.85;font-size:.875rem;">Catat pelanggaran kedisiplinan siswa secara langsung pada tabel.</p>
+    <div class="page-header-card mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-black bg-opacity-20 text-white rounded-pill px-3 py-2 mb-2">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Kedisiplinan Siswa
+                </span>
+                <h3 class="page-title text-white mb-2">Lapor Pelanggaran Siswa</h3>
+                <p class="page-subtitle text-white-50 mb-0">Catat pelanggaran kedisiplinan santri/siswa secara langsung pada tabel.</p>
             </div>
         </div>
     </div>
+
+    <div class="px-2 px-md-4">
 
     <!-- Flash Message -->
     <?php if (session()->getFlashdata('success')): ?>
@@ -484,6 +494,7 @@
             </div>
         </div>
 
+    </div>
     </div>
 </div>
 

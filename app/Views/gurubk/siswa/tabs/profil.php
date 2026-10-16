@@ -60,28 +60,28 @@
                         if ($p['id_tahun_ajaran'] == $active_ta_id || $active_ta_id == 0) $cnt_penghargaan_aktif++;
                     }
                 ?>
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <div class="stat-card" style="border-color: #0ea5e9; background: #f0f9ff;">
                         <h3 class="text-primary"><?= $active_points ?></h3>
                         <p class="mb-1 text-primary">Saldo Poin</p>
                         <span class="small fw-bold text-primary"><?= $active_semester ?></span>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <div class="stat-card position-relative" style="cursor:help;" title="Manual: -<?= $poin['total_pelanggaran_manual'] ?? 0 ?> | Absen: -<?= $poin['total_pelanggaran_presensi'] ?? 0 ?> | Agenda: -<?= $poin['total_pelanggaran_agenda'] ?? 0 ?> | Pelajaran: -<?= $poin['total_pelanggaran_pelajaran'] ?? 0 ?>">
                         <h3 class="stat-danger"><?= $poin['total_pelanggaran'] ?? 0 ?></h3>
                         <p class="mb-1">Poin Minus <i class="bi bi-info-circle ms-1 text-muted"></i></p>
                         <?= $delta_minus ?? '' ?>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <div class="stat-card">
                         <h3 class="stat-success"><?= $cnt_penghargaan_aktif ?></h3>
                         <p class="mb-1">Penghargaan</p>
                         <?= $delta_plus ?? '' ?>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <div class="stat-card">
                         <h3 class="text-secondary"><?= $cnt_pelanggaran_aktif ?></h3>
                         <p class="mb-1">Total Kasus</p>

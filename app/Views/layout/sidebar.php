@@ -243,6 +243,11 @@ $seg3 = $uri->getSegment(3);
        <i class="bi bi-speedometer2"></i> Dashboard
     </a>
 
+    <a href="<?= base_url('siswa/pembayaran') ?>"
+       class="<?= ($seg1 === 'siswa' && $seg2 === 'pembayaran') ? 'active' : '' ?>">
+       <i class="bi bi-wallet2"></i> Pembayaran SPP
+    </a>
+
     <a href="<?= base_url('siswa/kedisiplinan') ?>"
        class="<?= ($seg1 === 'siswa' && $seg2 === 'kedisiplinan') ? 'active' : '' ?>">
        <i class="bi bi-shield-check"></i> Kedisiplinan
@@ -562,16 +567,50 @@ $seg3 = $uri->getSegment(3);
        <i class="bi bi-speedometer2"></i> Dashboard
     </a>
 
-    <a href="<?= base_url('pengawas/kegiatan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'kegiatan') ? 'active' : '' ?>">
-       <i class="bi bi-calendar-event"></i> Master Kegiatan
+    <!-- DROPDOWN KEGIATAN GURU -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuKegiatanGuruPengawas')">
+        <span><i class="bi bi-calendar2-week"></i> Kegiatan Guru</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuKegiatanGuruPengawas">
+        <a href="<?= base_url('pengawas/kegiatan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'kegiatan') ? 'active' : '' ?>">
+           <i class="bi bi-calendar-event"></i> Master Kegiatan
+        </a>
+        <a href="<?= base_url('pengawas/absensi') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'absensi') ? 'active' : '' ?>">
+           <i class="bi bi-card-checklist"></i> Input Absensi
+        </a>
+        <a href="<?= base_url('pengawas/rekap') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'rekap') ? 'active' : '' ?>">
+           <i class="bi bi-bar-chart-fill"></i> Rekap Kehadiran
+        </a>
+    </div>
+
+    <!-- DROPDOWN KEDISIPLINAN SISWA (READ-ONLY) -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuKedisiplinanPengawas')">
+        <span><i class="bi bi-shield-check"></i> Kedisiplinan Siswa</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuKedisiplinanPengawas">
+        <a href="<?= base_url('pengawas/kedisiplinan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'kedisiplinan') ? 'active' : '' ?>">
+           <i class="bi bi-award"></i> Poin Semester Aktif
+        </a>
+        <a href="<?= base_url('pengawas/histori_kedisiplinan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'histori_kedisiplinan') ? 'active' : '' ?>">
+           <i class="bi bi-clock-history"></i> Histori & Rekam Jejak
+        </a>
+    </div>
+
+    <!-- MENU MANDIRI PRESENSI MENGAJAR GURU -->
+    <a href="<?= base_url('pengawas/presensi_mengajar') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'presensi_mengajar') ? 'active' : '' ?>">
+       <i class="bi bi-journal-check"></i> Presensi Mengajar
     </a>
 
-    <a href="<?= base_url('pengawas/absensi') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'absensi') ? 'active' : '' ?>">
-       <i class="bi bi-card-checklist"></i> Input Absensi
+    <!-- MENU MANDIRI EVALUASI KKM BIDANG ILMU & MAPEL -->
+    <a href="<?= base_url('pengawas/evaluasi_kkm') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'evaluasi_kkm') ? 'active' : '' ?>">
+       <i class="bi bi-bar-chart-steps"></i> Evaluasi KKM Mapel
     </a>
 
-    <a href="<?= base_url('pengawas/rekap') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'rekap') ? 'active' : '' ?>">
-       <i class="bi bi-bar-chart-fill"></i> Rekap Kehadiran
+    <!-- MENU MANDIRI EVALUASI HAFALAN SANTRI -->
+    <a href="<?= base_url('pengawas/evaluasi_hafalan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'evaluasi_hafalan') ? 'active' : '' ?>">
+       <i class="bi bi-mortarboard-fill"></i> Evaluasi Hafalan
     </a>
 
 <?php endif; ?>

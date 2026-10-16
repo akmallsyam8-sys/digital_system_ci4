@@ -2,10 +2,15 @@
 <?= view('layout/sidebar') ?>
 
 <div class="content-wrapper" id="app">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-tags-fill text-primary me-2"></i> Master Jenis Hafalan</h3>
-            <p class="text-muted mb-0">Kelola daftar seluruh referensi hafalan dan bagian-bagiannya (Master Data Global).</p>
+            <h3 class="m-0"><i class="bi bi-tags-fill me-2"></i> Master Jenis Hafalan</h3>
+            <p>Kelola daftar seluruh referensi hafalan dan bagian-bagiannya (Master Data Global).</p>
+        </div>
+        <div class="d-none d-sm-block">
+            <span class="badge bg-white text-primary px-3 py-2 rounded-pill shadow-sm">
+                <i class="bi bi-book me-1"></i> Data Hafalan
+            </span>
         </div>
     </div>
 

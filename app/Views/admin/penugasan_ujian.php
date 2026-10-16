@@ -1,24 +1,32 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> Penugasan Ujian Khusus</h3>
-            <p class="text-muted mb-0">Tugaskan guru untuk mengisi nilai ujian pada mapel yang tidak memiliki jadwal tatap muka.</p>
+            <h3 class="m-0"><i class="bi bi-person-lines-fill me-2"></i> Penugasan Ujian Khusus</h3>
+            <p>Tugaskan guru untuk mengisi nilai ujian pada mapel non tatap muka.</p>
             <?php if(isset($tahun_aktif) && $tahun_aktif): ?>
-                <span class="badge bg-success mt-2"><i class="bi bi-check-circle me-1"></i> Tahun Ajaran Aktif: <?= esc($tahun_aktif['nama_tahun']) ?> (<?= esc($tahun_aktif['semester']) ?>)</span>
+                <span class="badge bg-white text-success rounded-pill px-3 py-1 mt-2 shadow-sm fw-semibold"><i class="bi bi-check-circle me-1"></i> Tahun Aktif: <?= esc($tahun_aktif['nama_tahun']) ?> (<?= esc($tahun_aktif['semester']) ?>)</span>
             <?php else: ?>
-                <span class="badge bg-danger mt-2"><i class="bi bi-exclamation-triangle me-1"></i> Belum ada Tahun Ajaran Aktif!</span>
+                <span class="badge bg-danger rounded-pill px-3 py-1 mt-2 shadow-sm"><i class="bi bi-exclamation-triangle me-1"></i> Belum ada Tahun Ajaran Aktif!</span>
             <?php endif; ?>
         </div>
         <div>
-            <button class="btn btn-primary shadow-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalPenugasan">
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalPenugasan">
                 <i class="bi bi-plus-circle me-1"></i> Tambah Tugas
             </button>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>

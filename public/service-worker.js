@@ -4,7 +4,12 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  console.log('[Service Worker] Activate');
+  console.log('[Service Worker] Activate and clearing old caches');
+  e.waitUntil(
+    caches.keys().then((keyList) => {
+      return Promise.all(keyList.map((key) => caches.delete(key)));
+    })
+  );
   return self.clients.claim();
 });
 

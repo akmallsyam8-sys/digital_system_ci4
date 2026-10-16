@@ -1,26 +1,39 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-file-earmark-bar-graph text-primary me-2"></i> Rekapitulasi Poin Pelanggaran</h3>
-            <p class="text-muted mb-0">Total akumulasi poin pelanggaran per siswa.</p>
+            <h3 class="m-0"><i class="bi bi-file-earmark-bar-graph me-2"></i> Rekapitulasi Kedisiplinan</h3>
+            <p>Total akumulasi poin pelanggaran, penghargaan, dan saldo poin per siswa.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-people me-1"></i> <?= count($rekap) ?> Siswa
+            </span>
         </div>
     </div>
 
-    <div class="px-4">
-        <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
-            <div class="card-body p-4">
+    <div class="px-2 px-md-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4">
                 <!-- REAL-TIME FILTERS -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
+                <div class="row g-2 g-md-3 mb-4">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-bold text-muted small">Cari Nama / Kelas / NIS (Real-time)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0 rounded-start-3" style="border: 1px solid #dee2e6;"><i class="bi bi-search text-muted"></i></span>
                             <input type="text" id="kedisiplinanSearch" class="form-control border-start-0 rounded-end-3" style="border: 1px solid #dee2e6;" placeholder="Ketik nama, kelas, atau NIS..." onkeyup="filterKedisiplinanTable()">
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <label class="form-label fw-bold text-muted small">Filter Status Poin (Real-time)</label>
                         <select id="statusFilter" class="form-select rounded-3" style="border: 1px solid #dee2e6;" onchange="filterKedisiplinanTable()">
                             <option value="">Semua Status</option>

@@ -2,15 +2,17 @@
 <?= view('layout/sidebar') ?>
 
 <div class="content-wrapper">
-    <div class="container-fluid pt-4 px-4 pb-5">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-            <h4 class="fw-bold mb-0">Arsip Rapor</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="<?= base_url('admin/dashboard') ?>">Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Arsip Rapor</li>
-                </ol>
-            </nav>
+    <div class="container-fluid pt-2 pt-md-3 px-2 px-md-4 pb-5">
+        <div class="page-header-card">
+            <div>
+                <h3 class="m-0"><i class="bi bi-archive-fill me-2"></i> Arsip Rapor</h3>
+                <p>Bekukan dan publikasikan data rapor siswa per semester.</p>
+            </div>
+            <div class="d-none d-sm-block">
+                <span class="badge bg-white text-primary px-3 py-2 rounded-pill shadow-sm">
+                    <i class="bi bi-journal-text me-1"></i> Arsip Akademik
+                </span>
+            </div>
         </div>
 
         <?php if (session()->getFlashdata('success')): ?>

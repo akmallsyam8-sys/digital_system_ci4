@@ -1,0 +1,119 @@
+================================================================================
+DOKUMEN PERENCANAAN FITUR: EVALUASI KETUNTASAN KKM PER BIDANG ILMU & MAPEL
+PANEL PENGAWAS SEKOLAH / PESANTREN
+================================================================================
+
+1. LATAR BELAKANG & TUJUAN
+--------------------------------------------------------------------------------
+Sistem informasi saat ini telah memiliki master bidang ilmu (`tb_bidang_ilmu`),
+master mata pelajaran (`tb_mata_pelajaran`) dengan standar KKM dan penanda rapor
+(`is_tampil_rapor`), serta rekap nilai siswa (`tb_nilai_siswa`).
+
+Fitur ini dirancang khusus untuk Pengawas Sekolah/Pesantren sebagai alat diagnosa
+mutu akademik (Academic Quality Assurance) berbasis data yang tajam:
+- Evaluasi Makro (Peta Bidang Ilmu): Mengetahui mutu santri pada rumpun keilmuan besar.
+- Evaluasi Detail (Per Mata Pelajaran): Menghindari bias agregasi di mana nilai tinggi
+  satu mapel menutupi nilai rendah mapel lain dalam bidang ilmu yang sama.
+- Evaluasi Mikro (Per Rombel/Kelas): Mengidentifikasi disparitas capaian antar-kelas.
+- Kebijakan Tepat Sasaran: Menjadi landasan kurikulum untuk program remedial,
+  matrikulasi keilmuan, penyesuaian silabus, atau evaluasi metode pembelajaran guru.
+
+
+2. ATURAN BISNIS (BUSINESS RULES)
+--------------------------------------------------------------------------------
+1. HANYA MATA PELAJARAN RESMI RAPOR:
+   - Wajib menerapkan filter: `tb_mata_pelajaran.is_tampil_rapor = 1`.
+   - Pelajaran selingan/ekskul dengan `is_tampil_rapor = 0` otomatis dikecualikan
+     agar data mencerminkan standar kelulusan akademik resmi.
+
+2. PERIODE SEMESTER AKTIF:
+   - Nilai siswa yang dievaluasi terikat pada Tahun Ajaran & Semester yang berstatus
+     aktif (`tb_tahun_ajaran.is_active = 1`).
+
+3. AMBANG BATAS KKM PER MATA PELAJARAN:
+   - Setiap mapel memiliki KKM mandiri di kolom `tb_mata_pelajaran.kkm`.
+   - Siswa dinyatakan TUNTAS jika `nilai >= kkm`.
+   - Siswa dinyatakan BELUM TUNTAS jika `nilai < kkm`.
+
+4. AGREGASI BERTINGKAT (PIRAMIDA ANALITIK):
+   - Level 1: Agregasi per `tb_bidang_ilmu` (Rumpun Ilmu).
+   - Level 2: Agregasi per `tb_mata_pelajaran` (Mata Pelajaran spesifik di dalam rumpun).
+   - Level 3: Agregasi per `tb_kelas` (Rombongan Belajar).
+
+
+3. TIGA TINGKATAN ANALISIS (THREE-TIER ACADEMIC DIAGNOSTIC)
+--------------------------------------------------------------------------------
+
+A. LEVEL 1: ANALISIS MAKRO (RUMPUN BIDANG ILMU)
+   - Cakupan: Seluruh santri/siswa aktif lintas semua kelas dan rombel.
+   - Output Analitik:
+     1. Kartu Ringkasan Global:
+        - Rata-rata Ketuntasan KKM Pesantren (%)
+        - Bidang Ilmu Terbaik (Ketuntasan tertinggi)
+        - Bidang Ilmu Prioritas Peningkatan (Ketuntasan terendah)
+     2. Kartu Metrik per Bidang Ilmu:
+        - Nama Bidang Ilmu
+        - Total Santri yang Dinilai
+        - Persentase Santri Tuntas (>= KKM) vs Belum Tuntas (< KKM)
+        - Indikator Warna Status (Hijau, Kuning, Merah).
+
+B. LEVEL 2: ANALISIS DETAIL (PER MATA PELAJARAN DI DALAM BIDANG ILMU)
+   *Alasan Kritis: Menghindari kasus di mana nilai mapel A yang bagus menutupi nilai
+   mapel B yang jeblok di dalam satu rumpun bidang ilmu yang sama (misal: di bidang 
+   Bahasa Arab, mapel Muthola'ah tuntas 95% tetapi mapel Nahwu hanya tuntas 35%).
+   - Tampilan Interaktif (Drill-Down / Accordion):
+     Saat pengawas mengklik salah satu Bidang Ilmu, muncul rincian seluruh mapelnya:
+     1. Nama Mata Pelajaran & Kode Mapel
+     2. Standar KKM Mapel
+     3. Guru Pengampu
+     4. Rata-rata Nilai Riil Siswa
+     5. Jumlah & Persentase Siswa Tuntas (>= KKM) vs Belum Tuntas (< KKM)
+     6. Badge Warning Otomatis:
+        Mapel dengan persentase di bawah KKM tertinggi otomatis ditandai
+        sebagai [PRIORITAS PERBAIKAN / REMEDIAL].
+
+C. LEVEL 3: ANALISIS MIKRO (PER KELAS / ROMBEL)
+   - Cakupan: Spesifik satu rombongan belajar (misal: 7A, 7B, 8A, dsb).
+   - Fitur Interaktif:
+     1. Dropdown Filter Kelas: Pengawas memilih kelas yang ingin dibedah.
+     2. Peta Ketuntasan Kelas Tersebut: Menampilkan capaian per bidang ilmu & mapel.
+     3. Analisis Komparasi Antar-Kelas:
+        Membuktikan apakah kegagalan KKM terjadi merata di semua kelas (masalah silabus)
+        atau hanya terjadi di kelas tertentu (masalah metode guru / dinamika kelas).
+
+
+4. INDIKATOR STATUS VISUAL & WARNA
+--------------------------------------------------------------------------------
+- 🟢 TUNTAS SANGAT BAIK : >= 85% siswa mencapai KKM (Kondisi Sangat Sehat)
+- 🟡 WASPADA / PANTAU   : 70% - 84% siswa mencapai KKM (Perlu Penguatan Materi)
+- 🔴 PERLU EVALUASI     : < 70% siswa mencapai KKM (Wajib Remedial / Evaluasi Guru)
+
+
+5. RANCANGAN STRUKTUR TEKNIS
+--------------------------------------------------------------------------------
+1. Routing (CodeIgniter 4):
+   - GET `pengawas/evaluasi_kkm`            -> Analisis Bidang Ilmu & Mapel (Makro)
+   - GET `pengawas/evaluasi_kkm/kelas`      -> Analisis Mikro Per Kelas
+
+2. Controller:
+   - `App\Controllers\Pengawas\EvaluasiKkm.php`
+   - Sifat: Murni READ-ONLY (Kueri agregasi, aman tanpa memodifikasi skema database).
+
+3. Model / Relasi Kueri Database:
+   `tb_nilai_siswa`
+     JOIN `tb_mata_pelajaran` ON `is_tampil_rapor = 1`
+     JOIN `tb_bidang_ilmu`
+     JOIN `tb_siswa`
+     JOIN `tb_kelas`
+     WHERE `tahun_ajaran` & `semester` aktif.
+
+4. Antarmuka Pengguna (UI/UX):
+   - Header Card dengan gradient tema pengawas dan pill badges.
+   - Accordion interaktif untuk drill-down dari Bidang Ilmu ke detail Mata Pelajaran.
+   - Filter kelas instan.
+   - Dukungan Cetak Laporan Resmi (Print Preview / PDF) untuk rapat kurikulum.
+
+================================================================================
+Terakhir Diperbarui: 2026-10-12
+Status: Dokumen Perencanaan Matang (Siap Dieksekusi Kapan Saja)
+================================================================================

@@ -1,26 +1,37 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-calendar-event text-primary me-2"></i> <?= $title ?></h3>
-            <p class="text-muted mb-0">Atur jadwal kegiatan spesifik seperti Muhadoroh, dll.</p>
+            <h3 class="m-0"><i class="bi bi-calendar-event me-2"></i> <?= $title ?></h3>
+            <p>Atur jadwal kegiatan spesifik santri seperti Muhadoroh, ekstra, dan lainnya.</p>
         </div>
-        <button class="btn btn-primary shadow-sm fw-medium rounded-3" data-bs-toggle="modal" data-bs-target="#modalAgenda">
-            <i class="bi bi-plus-lg me-1"></i> Tambah Kegiatan
-        </button>
+        <div>
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalAgenda">
+                <i class="bi bi-plus-circle me-1"></i> Tambah Kegiatan
+            </button>
+        </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <?php if (session()->getFlashdata('success')) : ?>
-        <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center">
+        <div class="alert alert-success border-0 shadow-sm rounded-3 d-flex align-items-center">
             <i class="bi bi-check-circle-fill me-2 fs-5"></i>
             <span class="fw-medium"><?= session()->getFlashdata('success') ?></span>
         </div>
     <?php endif; ?>
 
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
+    <div class="card border-0 shadow-sm rounded-4 bg-white mb-4">
+        <div class="card-body p-3 p-md-4">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 text-nowrap">
                     <thead class="table-light">
@@ -68,6 +79,7 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

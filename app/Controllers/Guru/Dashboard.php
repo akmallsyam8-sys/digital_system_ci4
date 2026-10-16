@@ -32,19 +32,27 @@ class Dashboard extends \App\Controllers\Guru
             $totalSiswa = $siswaModel->whereIn('id_kelas', $kelasDiampu)->countAllResults();
         }
 
-        // Materi Aktif
+        // Materi, Tugas, & Ujian Aktif
         $materiAktif = 0;
+        $tugasAktif = 0;
+        $ujianAktif = 0;
         if (!empty($jadwalData)) {
             $id_jadwals = array_column($jadwalData, 'id');
             if (!empty($id_jadwals)) {
                 $materiAktif = $materiModel->whereIn('id_jadwal', $id_jadwals)->countAllResults();
+                $tugasModel = new \App\Models\TugasModel();
+                $ujianModel = new \App\Models\UjianModel();
+                $tugasAktif = $tugasModel->whereIn('id_jadwal', $id_jadwals)->countAllResults();
+                $ujianAktif = $ujianModel->whereIn('id_jadwal', $id_jadwals)->countAllResults();
             }
         }
 
         return view('guru/dashboard', [
             'kelasDiampu' => $jumlahKelasDiampu,
             'totalSiswa' => $totalSiswa,
-            'materiAktif' => $materiAktif
+            'materiAktif' => $materiAktif,
+            'tugasAktif' => $tugasAktif,
+            'ujianAktif' => $ujianAktif
         ]);
     }
 }

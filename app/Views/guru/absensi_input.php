@@ -1,24 +1,34 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper" id="app">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-pencil-square text-primary me-2"></i> Input Kehadiran</h3>
-            <p class="text-muted mb-0"><?= esc($jadwal['nama_mapel']) ?> - Kelas <?= esc($jadwal['nama_kelas']) ?> (<?= date('d M Y', strtotime($tanggal)) ?>)</p>
+            <h3 class="m-0"><i class="bi bi-pencil-square me-2"></i> Input Kehadiran</h3>
+            <p><?= esc($jadwal['nama_mapel']) ?> &bull; Kelas <?= esc($jadwal['nama_kelas']) ?> &bull; <?= date('d M Y', strtotime($tanggal)) ?></p>
         </div>
         <div>
-            <a href="<?= base_url('guru/absensi') ?>" class="btn btn-light shadow-sm rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+            <a href="<?= base_url('guru/absensi') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <div class="alert alert-info border-0 shadow-sm rounded-3"><i class="bi bi-info-circle-fill me-2"></i> Status Izin/Sakit akan terisi otomatis jika Guru BK telah memprosesnya di absensi utama sekolah.</div>
         
         <form action="<?= base_url('guru/absensi/save') ?>" method="post" ref="absensiForm" @submit="onFormSubmit">
             <input type="hidden" name="ids" value="<?= $jadwal['ids'] ?>">
             <input type="hidden" name="tanggal" value="<?= $tanggal ?>">
             
-            <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="fw-bold text-dark m-0"><i class="bi bi-list-check text-primary me-2"></i> Daftar Siswa</h5>
                     <div>

@@ -289,6 +289,7 @@ $routes->get('siswa/rapor/history', 'Siswa\\Rapor::history');
 $routes->get('siswa/rapor/history_detail/(:num)', 'Siswa\\Rapor::history_detail/$1');
 $routes->get('siswa/kedisiplinan', 'Siswa\\Kedisiplinan::index');
 $routes->get('siswa/hafalan', 'Siswa\\Hafalan::index');
+$routes->get('siswa/pembayaran', 'Siswa\\Pembayaran::index');
 $routes->get('gurubk/books', 'GuruBK\\Books::data');
 $routes->get('gurubk/pdf', 'GuruBK\\Pdf::data');
 $routes->get('gurubk/status_siswa', 'GuruBK\\StatusSiswa::index');
@@ -315,6 +316,21 @@ $routes->group('pengawas', ['namespace' => 'App\Controllers\Pengawas'], function
     $routes->post('absensi/save', 'Absensi::save');
     
     $routes->get('rekap', 'Rekap::index');
+
+    // Kedisiplinan Siswa (Read-Only)
+    $routes->get('kedisiplinan', 'Kedisiplinan::index');
+    $routes->get('kedisiplinan/detail_siswa/(:num)', 'Kedisiplinan::detailSiswa/$1');
+    $routes->get('histori_kedisiplinan', 'HistoriKedisiplinan::index');
+
+    // Presensi Mengajar Guru (Read-Only)
+    $routes->get('presensi_mengajar', 'PresensiMengajar::index');
+
+    // Evaluasi KKM Bidang Ilmu & Mapel (Read-Only)
+    $routes->get('evaluasi_kkm', 'EvaluasiKkm::index');
+
+    // Evaluasi & Capaian Hafalan Santri (Read-Only)
+    $routes->get('evaluasi_hafalan', 'EvaluasiHafalan::index');
+    $routes->get('evaluasi_hafalan/detail_santri/(:num)', 'EvaluasiHafalan::detailSantri/$1');
 });
 $routes->post('api/rfid_pengawas/scan', 'Api\RfidPengawas::scan');
 

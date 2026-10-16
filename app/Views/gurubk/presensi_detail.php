@@ -1,30 +1,40 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
-<div class="content-wrapper">
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="content-wrapper">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> Detail Presensi Siswa</h3>
-            <p class="text-muted mb-0">Statistik kehadiran individu berdasarkan rentang waktu.</p>
+            <h3 class="m-0"><i class="bi bi-person-lines-fill me-2"></i> Detail Presensi</h3>
+            <p>Statistik dan rekaman log kehadiran individual siswa.</p>
         </div>
-        <a href="<?= base_url('gurubk/presensi') ?>" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
-            <i class="bi bi-arrow-left me-1"></i> Kembali
-        </a>
+        <div>
+            <a href="<?= base_url('gurubk/presensi') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
+        </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- PROFILE CARD -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4 d-flex align-items-center">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4 d-flex align-items-center">
             <?php if(!empty($siswa['gambar'])): ?>
-                <img src="<?= base_url('uploads/siswa/'.$siswa['gambar']) ?>" class="rounded-circle me-4 shadow-sm" style="width:80px; height:80px; object-fit:cover;">
+                <img src="<?= base_url('uploads/siswa/'.$siswa['gambar']) ?>" class="rounded-circle me-3 me-md-4 shadow-sm" style="width:70px; height:70px; object-fit:cover;">
             <?php else: ?>
-                <i class="bi bi-person-circle text-muted me-4" style="font-size: 80px;"></i>
+                <i class="bi bi-person-circle text-muted me-3 me-md-4" style="font-size: 60px;"></i>
             <?php endif; ?>
             <div>
                 <h4 class="fw-bold mb-1"><?= $siswa['nama'] ?></h4>
-                <div class="text-muted mb-2">NIS: <span class="fw-medium text-dark"><?= $siswa['nis'] ?></span></div>
-                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 rounded-pill">
+                <div class="text-muted mb-2 small">NIS: <span class="fw-semibold text-dark"><?= $siswa['nis'] ?></span></div>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-1 rounded-pill">
                     Kelas <?= $siswa['kelas'] ?>
                 </span>
             </div>
@@ -32,19 +42,19 @@
     </div>
 
     <!-- FILTER TANGGAL -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4">
-            <form action="" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4">
+            <form action="" method="GET" class="row g-2 g-md-3 align-items-end">
+                <div class="col-6 col-md-3">
                     <label class="form-label fw-bold text-muted small">Tgl Awal</label>
-                    <input type="date" name="tanggal_awal" class="form-control" value="<?= $tanggal_awal ?>" required>
+                    <input type="date" name="tanggal_awal" class="form-control rounded-3" value="<?= $tanggal_awal ?>" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <label class="form-label fw-bold text-muted small">Tgl Akhir</label>
-                    <input type="date" name="tanggal_akhir" class="form-control" value="<?= $tanggal_akhir ?>" required>
+                    <input type="date" name="tanggal_akhir" class="form-control rounded-3" value="<?= $tanggal_akhir ?>" required>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-elegant w-100 shadow-sm">
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 shadow-sm fw-semibold">
                         <i class="bi bi-filter me-1"></i> Evaluasi
                     </button>
                 </div>
@@ -53,8 +63,8 @@
     </div>
 
     <!-- STATISTICS SUMMARY -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-2">
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-success bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -67,7 +77,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-warning bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -80,7 +90,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-danger bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -93,7 +103,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-info bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -106,7 +116,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-warning bg-opacity-25">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -119,7 +129,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm rounded-4 bg-secondary bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -212,6 +222,7 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

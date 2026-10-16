@@ -44,15 +44,31 @@ class Pdf extends \App\Controllers\Siswa
         $html = '';
         foreach ($rows as $row) {
             $size = $row['ukuran_file'] ? round($row['ukuran_file'] / 1024 / 1024, 2) . ' MB' : '-';
+            $judul = esc($row['judul'] ?? 'Dokumen PDF');
+            $kategori = esc($row['nama_kategori'] ?? 'Umum');
+            $file = $row['file_pdf'] ?? '';
+
             $html .= "<tr>
-                <td>" . esc($row['judul'] ?? '') . "</td>
-                <td>" . esc($row['nama_kategori'] ?? '') . "</td>
-                <td>{$size}</td>
-                <td>
-                    <a href='" . base_url('uploads/pdf/file/' . ($row['file_pdf'] ?? '')) . "'
+                <td class='ps-3 ps-md-4'>
+                    <div class='d-flex align-items-center gap-2 gap-md-3'>
+                        <div class='pdf-icon-badge'>
+                            <i class='bi bi-file-earmark-pdf-fill'></i>
+                        </div>
+                        <div style='min-width: 0;'>
+                            <div class='fw-semibold text-dark text-truncate' style='max-width: 230px;' title='{$judul}'>{$judul}</div>
+                            <span class='badge bg-light text-muted border d-inline-block d-sm-none mt-1' style='font-size: 0.68rem;'>{$kategori}</span>
+                        </div>
+                    </div>
+                </td>
+                <td class='d-none d-sm-table-cell'>
+                    <span class='badge bg-light text-primary border px-2 py-1'>{$kategori}</span>
+                </td>
+                <td class='text-muted small'><span class='text-nowrap'>{$size}</span></td>
+                <td class='text-center'>
+                    <a href='" . base_url('uploads/pdf/file/' . $file) . "'
                        target='_blank'
-                       class='btn btn-info btn-sm'>
-                       <i class='bi bi-eye'></i>
+                       class='btn btn-danger btn-sm rounded-pill btn-baca-pdf shadow-sm'>
+                       <i class='bi bi-eye-fill me-1'></i> Baca
                     </a>
                 </td>
             </tr>";

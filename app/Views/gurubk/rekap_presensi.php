@@ -1,34 +1,47 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
-<div class="content-wrapper">
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="content-wrapper">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i> Papan Klasemen Presensi</h3>
-            <p class="text-muted mb-0">Laporan rekapitulasi kedisiplinan per siswa.</p>
+            <h3 class="m-0"><i class="bi bi-bar-chart-fill me-2"></i> Rekapitulasi Presensi</h3>
+            <p>Papan klasemen &amp; laporan rekapitulasi kedisiplinan per siswa.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-calendar-event me-1"></i> <?= date('d M Y', strtotime($tanggal_awal)) ?>
+            </span>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- FILTER TANGGAL -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4">
-            <form action="" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-2">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4">
+            <form action="" method="GET" class="row g-2 g-md-3 align-items-end">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-bold text-muted small">Tgl Awal</label>
-                    <input type="date" name="tanggal_awal" class="form-control" value="<?= $tanggal_awal ?>" required>
+                    <input type="date" name="tanggal_awal" class="form-control rounded-3" value="<?= $tanggal_awal ?>" required>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-bold text-muted small">Tgl Akhir</label>
-                    <input type="date" name="tanggal_akhir" class="form-control" value="<?= $tanggal_akhir ?>" required>
+                    <input type="date" name="tanggal_akhir" class="form-control rounded-3" value="<?= $tanggal_akhir ?>" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
                     <label class="form-label fw-bold text-muted small">Cari Nama</label>
-                    <input type="text" name="nama" class="form-control" value="<?= esc($namaFilter) ?>" placeholder="Filter nama siswa...">
+                    <input type="text" name="nama" class="form-control rounded-3" value="<?= esc($namaFilter) ?>" placeholder="Filter nama siswa...">
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
                     <label class="form-label fw-bold text-muted small">Filter Status</label>
-                    <select name="status" class="form-select">
+                    <select name="status" class="form-select rounded-3">
                         <option value="" <?= ($statusFilter === '') ? 'selected' : '' ?>>Semua Status</option>
                         <option value="alpa" <?= ($statusFilter === 'alpa') ? 'selected' : '' ?>>Ada Alpa</option>
                         <option value="sakit" <?= ($statusFilter === 'sakit') ? 'selected' : '' ?>>Ada Sakit</option>
@@ -37,8 +50,8 @@
                         <option value="terlambat" <?= ($statusFilter === 'terlambat') ? 'selected' : '' ?>>Ada Terlambat</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-elegant w-100 shadow-sm">
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 shadow-sm fw-semibold">
                         <i class="bi bi-filter me-1"></i> Tampilkan
                     </button>
                 </div>
@@ -155,6 +168,7 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

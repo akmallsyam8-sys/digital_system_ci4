@@ -49,21 +49,32 @@
 
 /* â”€â”€ Tab Pills â”€â”€ */
 .tab-pill-nav {
-    display: flex; gap: 8px;
+    display: flex;
+    gap: 8px;
     background: #f1f5f9;
     border-radius: 16px;
     padding: 6px;
-    margin-bottom: 30px;
-    width: fit-content;
+    margin-bottom: 25px;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap !important;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid #e2e8f0;
+    scrollbar-width: none;
+}
+.tab-pill-nav::-webkit-scrollbar {
+    display: none;
+}
+.tab-pill-nav .nav-item {
+    flex-shrink: 0;
 }
 .tab-pill-nav .nav-link {
     border: none;
     border-radius: 12px;
-    padding: 10px 26px;
+    padding: 10px 22px;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #64748b;
     background: transparent;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -145,30 +156,76 @@
 .table-modern tbody tr:hover td {
     background: #f8fafc;
 }
+
+@media (max-width: 768px) {
+    .page-hero {
+        padding: 22px 18px;
+        border-radius: 18px;
+        margin-bottom: 20px;
+    }
+    .page-hero .d-flex {
+        gap: 14px !important;
+    }
+    .page-hero .hero-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 24px;
+        border-radius: 16px;
+    }
+    .page-hero h3 {
+        font-size: 1.4rem;
+    }
+    .page-hero p {
+        font-size: 0.8rem;
+    }
+    .tab-pill-nav {
+        border-radius: 14px;
+        padding: 5px;
+        margin-bottom: 20px;
+    }
+    .tab-pill-nav .nav-link {
+        padding: 8px 16px;
+        font-size: 0.82rem;
+        border-radius: 10px;
+    }
+    .glass-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+        margin-bottom: 18px;
+    }
+    .stat-card {
+        padding: 16px 12px;
+        border-radius: 16px;
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
 </style>
 
 <div class="content-wrapper">
-    <?php if(!isset($is_siswa_panel) || !$is_siswa_panel): ?>
-    <a href="<?= base_url('gurubk/siswa') ?>" class="btn btn-light rounded-pill mb-3 fw-bold text-secondary shadow-sm" style="padding: 8px 20px;">
-        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
-    </a>
-    <?php endif; ?>
-    <div class="page-hero">
-        <div class="d-flex align-items-center gap-4">
-            <div class="hero-icon">
+    <div class="page-header-card">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center shadow-sm fw-bold flex-shrink-0" style="width: 48px; height: 48px; font-size: 20px;">
                 <?= strtoupper(substr($siswa['nama'], 0, 1)) ?>
             </div>
             <div>
-                <h3 class="mb-1 fw-bold"><?= esc($siswa['nama']) ?></h3>
-                <p class="mb-0 fw-semibold opacity-75">
-                    <i class="bi bi-person-badge me-1"></i> NIS: <?= esc($siswa['nis']) ?> | 
-                    <i class="bi bi-building me-1"></i> Kelas: <?= esc($siswa['nama_kelas']) ?: '-' ?> |
-                    <?= $siswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?>
+                <h3 class="m-0 text-white"><?= esc($siswa['nama']) ?></h3>
+                <p class="m-0 text-white opacity-75">
+                    NIS: <?= esc($siswa['nis']) ?> &bull; Kelas: <?= esc($siswa['nama_kelas']) ?: '-' ?> &bull; <?= $siswa['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan' ?>
                 </p>
             </div>
         </div>
+        <div>
+            <?php if(!isset($is_siswa_panel) || !$is_siswa_panel): ?>
+            <a href="<?= base_url('gurubk/siswa') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
+            <?php endif; ?>
+        </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- Tabs -->
     <ul class="nav tab-pill-nav" id="siswaTabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -235,5 +292,6 @@
     <!-- MODALS & SCRIPTS -->
     <?= view('gurubk/siswa/tabs/modals') ?>
 
+    </div>
 </div>
 <?= view('layout/footer') ?>

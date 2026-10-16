@@ -1,71 +1,250 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
+<style>
+/* Modern Dashboard Styling untuk Guru BK */
+.dash-hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    color: white;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.25);
+}
+.dash-hero::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 180px;
+    height: 180px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.stat-box {
+    border-radius: 14px;
+    border: none;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+.stat-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+.stat-indigo { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
+.stat-emerald { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+.stat-amber { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.stat-rose { background: rgba(244, 63, 94, 0.12); color: #f43f5e; }
+
+.quick-btn-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.06);
+    padding: 1rem;
+    text-align: center;
+    text-decoration: none;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    height: 100%;
+}
+.quick-btn-card:hover {
+    background: #4f46e5;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+}
+.quick-btn-card:hover i {
+    color: white !important;
+}
+
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+    .dash-hero {
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border-radius: 12px;
+    }
+    .dash-hero h3 {
+        font-size: 1.25rem !important;
+    }
+    .dash-hero p {
+        font-size: 0.85rem !important;
+    }
+    .stat-box .card-body {
+        padding: 0.75rem !important;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.4rem !important;
+    }
+    .stat-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+    }
+    .stat-box small {
+        font-size: 0.68rem !important;
+    }
+    .stat-box h3 {
+        font-size: 1.25rem !important;
+    }
+    .quick-btn-card {
+        padding: 0.85rem 0.5rem;
+    }
+    .quick-btn-card i {
+        font-size: 1.4rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+    .quick-btn-card span {
+        font-size: 0.78rem;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-speedometer2 text-primary me-2"></i> Dashboard Guru BK</h3>
-            <p class="text-muted mb-0">Selamat datang, <span class="fw-bold"><?= session('nama') ?></span>.</p>
+    <!-- Hero Banner -->
+    <div class="dash-hero d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div style="z-index: 1;">
+            <h3 class="fw-bold mb-1"><i class="bi bi-shield-check me-2"></i> Panel Bimbingan & Konseling</h3>
+            <p class="mb-0 opacity-90">Selamat datang, <?= esc(session('nama') ?? 'Guru BK') ?>. Pantau kedisiplinan, absensi RFID, dan pembinaan karakter siswa.</p>
         </div>
-        <div class="text-end text-muted small fw-medium">
-            <i class="bi bi-calendar-event text-primary"></i> <?= date('d M Y') ?>
-        </div>
-    </div>
-
-    <!-- SUMMARY CARDS -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
-                <div class="card-body p-4 d-flex align-items-center">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center me-4" style="width: 60px; height: 60px;">
-                        <i class="bi bi-people-fill fs-2"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1 fw-semibold">Total Siswa</p>
-                        <h2 class="fw-bold mb-0 text-dark"><?= $totalSiswa ?></h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
-                <div class="card-body p-4 d-flex align-items-center">
-                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex justify-content-center align-items-center me-4" style="width: 60px; height: 60px;">
-                        <i class="bi bi-person-check fs-2"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1 fw-semibold">Hadir Hari Ini</p>
-                        <h2 class="fw-bold mb-0 text-dark"><?= $hadir ?></h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
-                <div class="card-body p-4 d-flex align-items-center">
-                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-flex justify-content-center align-items-center me-4" style="width: 60px; height: 60px;">
-                        <i class="bi bi-person-x fs-2"></i>
-                    </div>
-                    <div>
-                        <p class="text-muted mb-1 fw-semibold">Belum Hadir</p>
-                        <h2 class="fw-bold mb-0 text-dark"><?= $absen ?></h2>
-                    </div>
-                </div>
-            </div>
+        <div style="z-index: 1;">
+            <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold shadow-sm">
+                <i class="bi bi-person-badge-fill me-1"></i> Guru BK / Kedisiplinan
+            </span>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm rounded-4 glass-panel p-4 text-center">
-                <img src="<?= base_url('images/monitor_attendance.svg') ?>" alt="Monitoring" class="img-fluid mx-auto mb-3 opacity-75" style="max-height: 200px; display:block" onerror="this.style.display='none'">
-                <h4 class="fw-bold text-dark">Pantau Absensi Siswa (RFID)</h4>
-                <p class="text-muted mb-4">Pastikan tingkat kehadiran siswa selalu terpantau. Anda dapat melihat log harian absensi siswa yang masuk melalui mesin tap RFID.</p>
-                <a href="<?= base_url('gurubk/presensi') ?>" class="btn btn-elegant shadow-sm px-4 py-2 rounded-3">
-                    <i class="bi bi-search me-1"></i> Lihat Data Presensi
-                </a>
+    <!-- Stat Cards (2 Kolom di HP) -->
+    <div class="row g-2 g-md-3 mb-3 mb-md-4">
+        <div class="col-6 col-lg-3">
+            <a href="<?= base_url('gurubk/siswa') ?>" class="text-decoration-none text-reset">
+                <div class="card stat-box h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="stat-icon stat-indigo">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block">Total Siswa</small>
+                            <h3 class="fw-bold mb-0 text-dark"><?= esc($totalSiswa ?? 0) ?></h3>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="<?= base_url('gurubk/presensi') ?>" class="text-decoration-none text-reset">
+                <div class="card stat-box h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="stat-icon stat-emerald">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block">Hadir Hari Ini</small>
+                            <h3 class="fw-bold mb-0 text-dark"><?= esc($hadir ?? 0) ?></h3>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="<?= base_url('gurubk/pelanggaran') ?>" class="text-decoration-none text-reset">
+                <div class="card stat-box h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="stat-icon stat-rose">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block">Pelanggaran</small>
+                            <h3 class="fw-bold mb-0 text-dark"><?= esc($totalPelanggaran ?? 0) ?></h3>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <a href="<?= base_url('gurubk/penghargaan') ?>" class="text-decoration-none text-reset">
+                <div class="card stat-box h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="stat-icon stat-amber">
+                            <i class="bi bi-award-fill"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block">Prestasi</small>
+                            <h3 class="fw-bold mb-0 text-dark"><?= esc($totalPenghargaan ?? 0) ?></h3>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Navigation (Navigasi Cepat untuk HP) -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <h6 class="fw-bold text-muted text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">Akses Menu Cepat</h6>
+            
+            <div class="row g-2 g-md-3">
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/pelanggaran/input') ?>" class="quick-btn-card">
+                        <i class="bi bi-exclamation-octagon-fill text-danger fs-3 mb-2"></i>
+                        <span class="fw-semibold">Lapor Kasus</span>
+                    </a>
+                </div>
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/penghargaan/input') ?>" class="quick-btn-card">
+                        <i class="bi bi-trophy-fill text-warning fs-3 mb-2"></i>
+                        <span class="fw-semibold">Prestasi</span>
+                    </a>
+                </div>
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/presensi') ?>" class="quick-btn-card">
+                        <i class="bi bi-card-checklist text-success fs-3 mb-2"></i>
+                        <span class="fw-semibold">Absensi RFID</span>
+                    </a>
+                </div>
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/status_siswa') ?>" class="quick-btn-card">
+                        <i class="bi bi-toggle-on text-primary fs-3 mb-2"></i>
+                        <span class="fw-semibold">Izin/Sakit</span>
+                    </a>
+                </div>
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/agenda') ?>" class="quick-btn-card">
+                        <i class="bi bi-clock-history text-info fs-3 mb-2"></i>
+                        <span class="fw-semibold">Sholat Wajib</span>
+                    </a>
+                </div>
+                <div class="col-4 col-md-2">
+                    <a href="<?= base_url('gurubk/rekap_presensi') ?>" class="quick-btn-card">
+                        <i class="bi bi-file-earmark-bar-graph text-purple fs-3 mb-2" style="color: #8b5cf6;"></i>
+                        <span class="fw-semibold">Rekap Absen</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

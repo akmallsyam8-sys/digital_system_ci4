@@ -7,43 +7,59 @@
         #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
         .no-print { display: none !important; }
     }
+    @media (max-width: 767.98px) {
+        .content-wrapper {
+            padding: 10px 8px !important;
+        }
+    }
+    .page-header-card {
+        overflow: visible !important;
+    }
 </style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
-        <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> E-Raport Detail</h3>
-            <p class="text-muted mb-0">Rincian nilai dan absensi siswa.</p>
-        </div>
-        <div>
-            <a href="<?= base_url('guru/raport/siswa/'.$siswa['id_kelas']) ?>" class="btn btn-light shadow-sm rounded-pill px-4 me-2"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
-            
-            <div class="btn-group shadow-sm">
-                <button type="button" class="btn btn-primary rounded-start-pill px-3" onclick="window.print()">
-                    <i class="bi bi-printer me-1"></i> Print
-                </button>
-                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split rounded-end-pill" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
-                    <li><a class="dropdown-item" href="<?= base_url('guru/raport/export_pdf/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF</a></li>
-                    <li><a class="dropdown-item" href="<?= base_url('guru/raport/export_excel/'.$siswa['id']) ?>"><i class="bi bi-file-excel text-success me-2"></i> Export Excel</a></li>
-                    <li><a class="dropdown-item" href="<?= base_url('guru/raport/export_word/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="<?= base_url('guru/raport/export_pdf_arab/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF (Arab)</a></li>
-                    <li><a class="dropdown-item" href="<?= base_url('guru/raport/export_word_arab/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word (Arab)</a></li>
-                </ul>
+    <div class="page-header-card mb-4 no-print">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <span class="badge bg-black bg-opacity-20 text-white rounded-pill px-3 py-2 mb-2">
+                    <i class="bi bi-person-lines-fill me-1"></i> E-Raport Siswa
+                </span>
+                <h3 class="page-title text-white mb-2">E-Raport: <?= esc($siswa['nama']) ?></h3>
+                <p class="page-subtitle text-white-50 mb-0">Kelas <?= esc($siswa['nama_kelas']) ?> &bull; NIS: <?= esc($siswa['nis']) ?></p>
+            </div>
+            <div class="col-md-5 text-md-end mt-3 mt-md-0 d-flex flex-wrap gap-2 justify-content-md-end">
+                <a href="<?= base_url('guru/raport/siswa/'.$siswa['id_kelas']) ?>" class="btn btn-light rounded-pill px-3 shadow-sm fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali
+                </a>
+                
+                <div class="btn-group shadow-sm">
+                    <button type="button" class="btn btn-warning rounded-start-pill px-3 fw-semibold text-dark" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Cetak
+                    </button>
+                    <button type="button" class="btn btn-warning dropdown-toggle dropdown-toggle-split rounded-end-pill text-dark" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="visually-hidden">Toggle Dropdown</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 p-2" style="z-index: 1050;">
+                        <li><a class="dropdown-item rounded-3 py-2" href="<?= base_url('guru/raport/export_pdf/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="<?= base_url('guru/raport/export_excel/'.$siswa['id']) ?>"><i class="bi bi-file-excel text-success me-2"></i> Export Excel</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="<?= base_url('guru/raport/export_word/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="<?= base_url('guru/raport/export_pdf_arab/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF (Arab)</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="<?= base_url('guru/raport/export_word_arab/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word (Arab)</a></li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
-            <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
+            <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>
 
         <div id="print-area">
             <!-- Header Raport -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
                 <div class="card-body p-4">
                     <div class="row text-dark">
                         <div class="col-md-6">
@@ -64,7 +80,7 @@
             </div>
 
             <!-- Tabel Nilai -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                     <h5 class="fw-bold text-dark"><i class="bi bi-journal-text text-primary me-2"></i> Capaian Hasil Belajar</h5>
                     <h6 class="fw-bold mb-2">A. Pelajaran Pokok </h6>
@@ -120,7 +136,7 @@
             <div class="row mb-4">
                 <?php if (!empty($ujian_lisan)): ?>
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-body p-4">
                             <h6 class="fw-bold mb-3">A. Ujian Lisan (Syafahi)</h6>
                             <div class="table-responsive">
@@ -154,7 +170,7 @@
 
                 <?php if (!empty($ujian_praktek)): ?>
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-body p-4">
                             <h6 class="fw-bold mb-3">B. Ujian Praktek (Amali)</h6>
                             <div class="table-responsive">
@@ -188,7 +204,7 @@
 
                 <?php if (!empty($ujian_lainnya)): ?>
                 <div class="col-md-6 mt-4">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-body p-4">
                             <h6 class="fw-bold mb-3">C. Ujian Lainnya</h6>
                             <div class="table-responsive">
@@ -225,7 +241,7 @@
             <div class="row">
                 <!-- Tabel Kedisiplinan -->
                 <div class="col-md-6 mb-4">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                             <h5 class="fw-bold text-dark"><i class="bi bi-person-badge text-warning me-2"></i> Kedisiplinan & Prestasi</h5>
                         </div>
@@ -283,7 +299,7 @@
 
                 <!-- Form Catatan Wali Kelas -->
                 <div class="col-md-6 mb-4">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
                         <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                             <h5 class="fw-bold text-dark"><i class="bi bi-chat-left-text text-info me-2"></i> Catatan Wali Kelas</h5>
                         </div>
@@ -310,7 +326,7 @@
             <!-- Statistik Hafalan -->
             <div class="row mt-2">
                 <div class="col-12 mb-4">
-                    <div class="card border-0 shadow-sm rounded-4 glass-panel">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white">
                         <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                             <h5 class="fw-bold text-dark"><i class="bi bi-book text-success me-2"></i> Capaian Hafalan (Tahun Ini)</h5>
                         </div>

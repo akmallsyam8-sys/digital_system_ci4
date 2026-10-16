@@ -1,25 +1,36 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-award-fill text-success me-2"></i> Master Kategori Penghargaan</h3>
-            <p class="text-muted mb-0">Kelola jenis penghargaan dan penambahan poin yang diberikan.</p>
+            <h3 class="m-0"><i class="bi bi-award-fill me-2"></i> Master Kategori Penghargaan</h3>
+            <p>Kelola jenis penghargaan dan penambahan poin prestasi siswa.</p>
         </div>
         <div>
-            <button class="btn btn-success shadow-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalKategori">
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalKategori">
                 <i class="bi bi-plus-circle me-1"></i> Tambah Kategori
             </button>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger border-0 shadow-sm rounded-3"><i class="bi bi-exclamation-triangle-fill me-2"></i> <?= session()->getFlashdata('error') ?></div>
+        <?php endif; ?>
         
-        <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
-            <div class="card-body p-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 text-nowrap">
                         <thead class="table-light">

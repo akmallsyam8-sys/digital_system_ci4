@@ -1,0 +1,329 @@
+================================================================================
+INSTRUKSI LENGKAP: INTEGRASI MODUL PEMBAYARAN SPP KE SIKADU PWA (OPSI 1)
+================================================================================
+
+TENTANG DOKUMEN INI:
+File ini adalah instruksi mandiri (self-contained) yang siap dibaca dan langsung 
+dieksekusi oleh AI Coding atau Programmer pada proyek Web Akademik Sikadu (digital_system_ci4).
+
+INFORMASI SISTEM:
+- Proyek Penerima (Client) : Web Akademik PWA Sikadu (digital_system_ci4 - CodeIgniter 4)
+- Proyek Core Keuangan     : Web Bayaran / Pesantren Pay (http://localhost:8080)
+- Batasan Akses (Scope)    : HANYA UNTUK ROLE SISWA.
+                             DILARANG KERAS MENGUBAH / MENAMBAH MENU PADA ROLE:
+                             Guru, Guru BK, Pustakawan, Admin, dan Pengawas!
+
+--------------------------------------------------------------------------------
+1. DESAIN ARSITEKTUR (OPSI 1: EMBEDDED SEAMLESS PORTAL)
+--------------------------------------------------------------------------------
+Di Web Bayaran, modul portal pembayaran sudah 100% siap dan diuji:
+- URL Portal Siswa  : http://localhost:8080/portal/siswa/{NIS}
+  (Contoh aktif     : http://localhost:8080/portal/siswa/ggg)
+- Fitur bawaan yang langsung tampil di portal:
+  1. Header Profil & Ringkasan Keuangan (Total Terbayar, Jatuh Tempo, Sisa Piutang).
+  2. Kartu SPP 12 Bulan (Juli - Juni) per Tahun Ajaran dengan indikator:
+     - Hijau (Lunas): Menampilkan nomor invoice kuitansi.
+     - Kuning (Cicilan): Menampilkan sisa kekurangan.
+     - Merah (Belum Bayar): Menampilkan total tagihan bulan tersebut.
+     - Abu-abu (Terkunci): Harus melunasi bulan sebelumnya secara urut.
+  3. Modal Rincian: Saat kartu bulan diklik, muncul modal popup daftar pos tagihan (SPP, dll).
+  4. Bagian Tagihan Tambahan: Tagihan semester/tahunan & insidental (seperti wisuda/seragam).
+  5. Tab Riwayat Pembayaran: Daftar seluruh invoice pembayaran lunas + tombol "Cetak Kuitansi".
+  6. Tampilan responsif, modern, dan sangat nyaman di layar smartphone Android (PWA).
+
+Tugas Web Sikadu HANYA menampilkan portal ini di halaman khusus Siswa berdasarkan 
+NIS siswa yang sedang login.
+
+================================================================================
+2. LANGKAH PENGERJAAN DI WEB AKADEMIK SIKADU (STEP-BY-STEP)
+================================================================================
+
+--------------------------------------------------------------------------------
+LANGKAH 1: KONFIGURASI ENVIRONMENT (.env)
+--------------------------------------------------------------------------------
+Buka file `.env` di root proyek Sikadu, lalu tambahkan baris berikut di baris paling bawah:
+
+# --------------------------------------------------------------------
+# INTEGRASI WEB BAYARAN (PESANTREN PAY)
+# --------------------------------------------------------------------
+PAYMENT_PORTAL_URL = 'http://localhost:8080/portal/siswa'
+PAYMENT_API_URL    = 'http://localhost:8080/api/v1'
+PAYMENT_API_KEY    = 'pesantren_pay_api_secret_key_2026'
+
+
+--------------------------------------------------------------------------------
+LANGKAH 2: BUAT CONTROLLER (app/Controllers/Siswa/Pembayaran.php)
+--------------------------------------------------------------------------------
+Buat file baru di path: `app/Controllers/Siswa/Pembayaran.php`
+
+Isi kodenya:
+```php
+<?php
+
+namespace App\Controllers\Siswa;
+
+use App\Controllers\BaseController;
+
+class Pembayaran extends BaseController
+{
+    public function index()
+    {
+        $session = session();
+
+        // 1. Validasi Sesi Login Siswa
+        if (!$session->get('logged_in')) {
+            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        // Cek jika ada verifikasi role
+        $role = $session->get('role') ?? $session->get('level');
+        if ($role && strtolower($role) !== 'siswa') {
+            return redirect()->back()->with('error', 'Menu ini hanya dapat diakses oleh akun Siswa.');
+        }
+
+        // 2. Ambil NIS Siswa yang sedang login
+        // Di Sikadu, NIS biasanya disimpan di session 'nis' atau 'username'
+        $nis = $session->get('nis') ?? $session->get('username');
+
+        if (empty($nis)) {
+            return redirect()->back()->with('error', 'Data NIS siswa tidak ditemukan pada sesi login aktif.');
+        }
+
+        // 3. Susun URL Portal Pembayaran
+        $portalBase = getenv('PAYMENT_PORTAL_URL') ?: 'http://localhost:8080/portal/siswa';
+        $portalUrl  = rtrim($portalBase, '/') . '/' . urlencode(trim($nis));
+
+        $data = [
+            'title'     => 'Kartu SPP & Pembayaran',
+            'portalUrl' => $portalUrl,
+            'nis'       => $nis,
+            'nama'      => $session->get('nama') ?? 'Siswa'
+        ];
+
+        return view('siswa/pembayaran/index', $data);
+    }
+}
+```
+
+
+--------------------------------------------------------------------------------
+LANGKAH 3: BUAT VIEW (app/Views/siswa/pembayaran/index.php)
+--------------------------------------------------------------------------------
+Buat file baru di path: `app/Views/siswa/pembayaran/index.php`
+
+*Catatan untuk AI:*
+Perhatikan layout template yang dipakai di panel siswa Sikadu (biasanya `layout/template`,
+`layouts/template_siswa`, `layout/app`, atau `siswa/layout`). Sesuaikan baris 
+`<?= $this->extend(...) ?>` dengan template siswa yang ada.
+
+Isi kodenya:
+```php
+<?= $this->extend('layout/template') ?> <!-- SESUAIKAN DENGAN NAMA LAYOUT SISWA SIKADU -->
+
+<?= $this->section('content') ?>
+<style>
+    .portal-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 85vh;
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+    }
+
+    .portal-iframe {
+        width: 100%;
+        height: 85vh;
+        border: none;
+        display: block;
+        background: #f8fafc;
+    }
+
+    .portal-loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: opacity 0.3s ease;
+    }
+
+    .portal-loader.fade-out {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+        .portal-wrapper {
+            border-radius: 14px;
+            min-height: 88vh;
+        }
+        .portal-iframe {
+            height: 88vh;
+        }
+    }
+</style>
+
+<div class="container-fluid px-2 px-md-4 py-3">
+    <!-- Header Halaman -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-wallet2 me-2 text-primary"></i>Informasi Tagihan & SPP
+            </h4>
+            <p class="text-muted small mb-0">
+                Kartu SPP bulanan, tagihan pendidikan, dan bukti kuitansi pembayaran resmi (NIS: <strong><?= esc($nis) ?></strong>).
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 shadow-sm" onclick="reloadPortal()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
+            </button>
+            <a href="<?= esc($portalUrl) ?>" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Buka Layar Penuh
+            </a>
+        </div>
+    </div>
+
+    <!-- Kontainer Iframe Portal -->
+    <div class="portal-wrapper">
+        <!-- Spinner Loading Animasi -->
+        <div id="portalLoader" class="portal-loader">
+            <div class="spinner-border text-primary mb-3" role="status" style="width: 2.8rem; height: 2.8rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-1">Menghubungkan ke Sistem Keuangan...</h6>
+            <small class="text-muted">Memuat data kartu SPP NIS: <?= esc($nis) ?></small>
+        </div>
+
+        <!-- Iframe Menampilkan Kartu SPP Realtime dari Web Bayaran -->
+        <iframe 
+            id="paymentFrame"
+            class="portal-iframe" 
+            src="<?= esc($portalUrl) ?>"
+            allow="fullscreen"
+            loading="lazy"
+            onload="hidePortalLoader()">
+        </iframe>
+    </div>
+</div>
+
+<script>
+    function hidePortalLoader() {
+        const loader = document.getElementById('portalLoader');
+        if (loader) {
+            loader.classList.add('fade-out');
+            setTimeout(() => { loader.style.display = 'none'; }, 300);
+        }
+    }
+
+    function reloadPortal() {
+        const loader = document.getElementById('portalLoader');
+        const frame = document.getElementById('paymentFrame');
+        if (loader) {
+            loader.style.display = 'flex';
+            loader.classList.remove('fade-out');
+        }
+        if (frame) {
+            frame.src = frame.src;
+        }
+    }
+
+    // Pengaman jika koneksi membutuhkan waktu lebih dari 5 detik
+    setTimeout(hidePortalLoader, 5000);
+</script>
+<?= $this->endSection() ?>
+```
+
+
+--------------------------------------------------------------------------------
+LANGKAH 4: DAFTARKAN RUTE (app/Config/Routes.php)
+--------------------------------------------------------------------------------
+Buka file `app/Config/Routes.php` di Web Sikadu.
+Cari grup rute siswa, lalu tambahkan rute `pembayaran`:
+
+```php
+// Jika di Sikadu menggunakan grup 'siswa':
+$routes->group('siswa', function($routes) {
+    // ... rute-rute siswa yang sudah ada ...
+    $routes->get('pembayaran', 'Siswa\Pembayaran::index');
+});
+
+// ATAU jika rute siswa langsung ditulis tanpa grup:
+$routes->get('siswa/pembayaran', 'Siswa\Pembayaran::index');
+```
+
+
+--------------------------------------------------------------------------------
+LANGKAH 5: TAMBAHKAN MENU HANYA KE NAVIGASI SISWA
+--------------------------------------------------------------------------------
+Buka template navigasi/sidebar yang KHUSUS ditampilkan untuk Siswa.
+(Contoh lokasi: `app/Views/layout/sidebar.php`, `app/Views/partials/sidebar_siswa.php`, 
+atau bagian pengecekan `if (session('role') == 'siswa')`).
+
+Tambahkan item menu berikut:
+```html
+<li class="nav-item">
+    <a class="nav-link <?= (url_is('siswa/pembayaran*')) ? 'active' : '' ?>" href="<?= base_url('siswa/pembayaran') ?>">
+        <i class="bi bi-credit-card-2-front me-2"></i> <!-- Atau icon wallet/keuangan -->
+        <span>Pembayaran SPP</span>
+    </a>
+</li>
+```
+
+PERINGATAN PENTING:
+- JANGAN letakkan menu ini di navigasi Guru, Guru BK, Pustakawan, Admin, atau Pengawas!
+- Pastikan hanya muncul saat user yang login adalah Siswa.
+
+
+--------------------------------------------------------------------------------
+LANGKAH 6 (OPSIONAL): WIDGET TUNGGAKAN DI DASHBOARD SISWA
+--------------------------------------------------------------------------------
+Jika nantinya di halaman Dashboard utama Siswa ingin ditampilkan widget ringkas 
+(misal: "Tunggakan SPP Anda: Rp 1.850.000"), Anda bisa memanggil API Web Bayaran langsung:
+
+Contoh pemanggilan API dari Dashboard Siswa:
+```php
+$client = \Config\Services::curlrequest();
+try {
+    $apiUrl = getenv('PAYMENT_API_URL') . '/siswa/' . $nis . '/summary';
+    $response = $client->request('GET', $apiUrl, [
+        'headers' => [
+            'X-API-KEY' => getenv('PAYMENT_API_KEY')
+        ],
+        'http_errors' => false,
+        'timeout'     => 3
+    ]);
+    if ($response->getStatusCode() === 200) {
+        $result = json_decode($response->getBody(), true);
+        $sisaTunggakan = $result['data']['total_sisa'] ?? 0;
+    }
+} catch (\Exception $e) {
+    $sisaTunggakan = 0;
+}
+```
+
+================================================================================
+3. CARA PENGUJIAN & VALIDASI
+================================================================================
+1. Pastikan server Web Bayaran menyala di terminal:
+   `php spark serve` (berjalan di http://localhost:8080)
+2. Buka Web Sikadu, lalu login menggunakan akun Siswa yang memiliki NIS terdaftar di Web Bayaran
+   (Contoh NIS untuk pengujian: "ggg").
+3. Klik menu "Pembayaran SPP" di sidebar siswa.
+4. Halaman akan menampilkan:
+   - Header ringkasan (Total Terbayar, Jatuh Tempo, Sisa Piutang).
+   - Grid 12 Bulan (Juli s/d Juni) dengan warna status Lunas/Belum/Terkunci.
+   - Klik salah satu kotak bulan -> Modal rincian pembayaran langsung muncul.
+   - Tab "Riwayat Pembayaran" menampilkan nomor-nomor invoice + tombol Cetak Kuitansi.
+================================================================================
+SELESAI. Semua instruksi telah dirancang rapi dan aman.
+================================================================================

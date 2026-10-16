@@ -1,21 +1,31 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-journal-check text-primary me-2"></i> Rekap Absensi</h3>
-            <p class="text-muted mb-0">Lihat rekapitulasi kehadiran siswa per kelas dan mata pelajaran.</p>
+            <h3 class="m-0"><i class="bi bi-journal-check me-2"></i> Rekap Absensi</h3>
+            <p>Lihat rekapitulasi kehadiran siswa per kelas dan mata pelajaran.</p>
         </div>
         <div>
-            <a href="<?= base_url('guru/absensi') ?>" class="btn btn-light shadow-sm rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i> Kembali ke Absensi</a>
+            <a href="<?= base_url('guru/absensi') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Absensi
+            </a>
         </div>
     </div>
 
-    <div class="px-4">
-        <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-            <div class="card-body p-4">
-                <form action="" method="get" class="row g-3 align-items-end">
-                    <div class="col-md-5">
+    <div class="px-2 px-md-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4">
+                <form action="" method="get" class="row g-2 g-md-3 align-items-end">
+                    <div class="col-12 col-md-5">
                         <label class="form-label text-muted small fw-bold">Pilih Kelas</label>
                         <select name="id_kelas" id="filter_kelas" class="form-select rounded-3 py-2" required>
                             <option value="">-- Pilih Kelas --</option>
@@ -29,7 +39,7 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-12 col-md-5">
                         <label class="form-label text-muted small fw-bold">Pilih Mata Pelajaran</label>
                         <select name="id_mapel" id="filter_mapel" class="form-select rounded-3 py-2" required>
                             <option value="">-- Pilih Mata Pelajaran --</option>
@@ -40,15 +50,15 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 shadow-sm"><i class="bi bi-search me-1"></i> Tampilkan</button>
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 shadow-sm fw-semibold"><i class="bi bi-search me-1"></i> Tampilkan</button>
                     </div>
                 </form>
             </div>
         </div>
 
         <?php if(!empty($id_kelas) && !empty($id_mapel)): ?>
-        <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
             <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                 <h5 class="fw-bold text-dark"><i class="bi bi-table text-primary me-2"></i> Data Rekapitulasi</h5>
             </div>

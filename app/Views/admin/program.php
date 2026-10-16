@@ -3,13 +3,13 @@
 
 <div class="content-wrapper" id="app">
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-tags-fill text-primary me-2"></i> Master Program</h3>
-            <p class="text-muted mb-0">Kelola data program utama siswa.</p>
+            <h3 class="m-0"><i class="bi bi-tags-fill me-2"></i> Master Program</h3>
+            <p>Kelola data program utama siswa.</p>
         </div>
         <div>
-            <button class="btn btn-elegant shadow-sm" @click="openAdd">
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold" @click="openAdd">
                 <i class="bi bi-plus-circle me-1"></i> Tambah Program
             </button>
         </div>

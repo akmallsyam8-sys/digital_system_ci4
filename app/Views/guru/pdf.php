@@ -1,60 +1,79 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h4 class="fw-bold">Manajemen PDF</h4>
-
-        <button class="btn btn-primary btn-sm"
-            data-bs-toggle="modal"
-            data-bs-target="#modalPdf"
-            onclick="modeTambah()">
-            + PDF
-        </button>
-    </div>
-
-    <!-- FILTER -->
-    <div class="row mb-3">
-        <div class="col-md-5">
-            <input type="text"
-                   id="searchPdf"
-                   class="form-control"
-                   placeholder="Cari judul...">
+    <!-- HEADER -->
+    <div class="page-header-card">
+        <div>
+            <h3 class="m-0"><i class="bi bi-file-earmark-pdf me-2"></i> Manajemen Dokumen PDF</h3>
+            <p>Kelola arsip dokumen, materi pelajaran, dan file PDF kurikulum.</p>
         </div>
-
-        <div class="col-md-5">
-            <select id="filterKategori"
-                    class="form-control">
-                <option value="">-- Semua Kategori --</option>
-                <?php foreach (($kategori ?? []) as $k): ?>
-                <option value="<?= esc($k['id']) ?>">
-                    <?= esc($k['nama_kategori']) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <button class="btn btn-danger w-100"
-                    onclick="resetFilter()">Reset</button>
+        <div>
+            <button class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold"
+                data-bs-toggle="modal"
+                data-bs-target="#modalPdf"
+                onclick="modeTambah()">
+                <i class="bi bi-plus-circle me-1"></i> Tambah PDF
+            </button>
         </div>
     </div>
 
-    <!-- TABLE -->
-    <div class="card shadow-sm">
-        <div class="card-body table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead>
-                    <tr>
-                        <th>Judul</th>
-                        <th>Kategori</th>
-                        <th>Ukuran</th>
-                        <th width="140">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="dataPdf"></tbody>
-            </table>
+    <div class="px-2 px-md-4">
+        <!-- FILTER -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4">
+                <div class="row g-2 g-md-3">
+                    <div class="col-12 col-md-5">
+                        <input type="text"
+                               id="searchPdf"
+                               class="form-control rounded-pill"
+                               placeholder="Cari judul...">
+                    </div>
+
+                    <div class="col-12 col-md-5">
+                        <select id="filterKategori"
+                                class="form-select rounded-pill">
+                            <option value="">-- Semua Kategori --</option>
+                            <?php foreach (($kategori ?? []) as $k): ?>
+                            <option value="<?= esc($k['id']) ?>">
+                                <?= esc($k['nama_kategori']) ?>
+                            </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <button class="btn btn-outline-secondary rounded-pill w-100 fw-semibold"
+                                onclick="resetFilter()"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-3 p-md-4 table-responsive">
+                <table class="table table-hover align-middle mb-0 text-nowrap">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 rounded-start-2">Judul</th>
+                            <th class="border-0">Kategori</th>
+                            <th class="border-0">Ukuran</th>
+                            <th width="140" class="border-0 rounded-end-2 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataPdf"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 

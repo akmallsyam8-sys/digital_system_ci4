@@ -6,10 +6,10 @@
 .dashboard-header {
     background: linear-gradient(135deg, var(--primary-color) 0%, #4facfe 100%);
     border-radius: 1rem;
-    padding: 2.5rem;
+    padding: 2.2rem;
     color: white;
-    margin-bottom: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     position: relative;
     overflow: hidden;
 }
@@ -23,6 +23,7 @@
     background: rgba(255, 255, 255, 0.1);
     border-radius: 50%;
     transform: rotate(45deg);
+    pointer-events: none;
 }
 .stat-card {
     border-radius: 1rem;
@@ -30,35 +31,41 @@
     box-shadow: 0 4px 20px rgba(0,0,0,0.05);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     overflow: hidden;
+    background: #fff;
 }
 .stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.09);
 }
 .stat-icon-box {
-    width: 60px;
-    height: 60px;
+    width: 54px;
+    height: 54px;
     border-radius: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
+    font-size: 1.75rem;
+    flex-shrink: 0;
 }
-.stat-icon-primary { background: rgba(79, 172, 254, 0.1); color: #4facfe; }
-.stat-icon-success { background: rgba(0, 201, 167, 0.1); color: #00c9a7; }
-.stat-icon-warning { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
-.stat-icon-purple { background: rgba(136, 96, 208, 0.1); color: #8860d0; }
+.stat-icon-primary { background: rgba(79, 172, 254, 0.12); color: #4facfe; }
+.stat-icon-success { background: rgba(0, 201, 167, 0.12); color: #00c9a7; }
+.stat-icon-warning { background: rgba(255, 193, 7, 0.12); color: #ffc107; }
+.stat-icon-purple  { background: rgba(136, 96, 208, 0.12); color: #8860d0; }
 
 .quick-action-card {
-    border: 1px solid rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.06);
     border-radius: 1rem;
-    padding: 1.5rem;
+    padding: 1.25rem;
     text-align: center;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     text-decoration: none;
     color: inherit;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background: #fff;
+    height: 100%;
 }
 .quick-action-card:hover {
     background: var(--primary-color);
@@ -69,16 +76,81 @@
 .quick-action-card:hover i {
     color: white !important;
 }
+
+/* Responsif Khusus Mobile (HP) */
+@media (max-width: 767.98px) {
+    .dashboard-header {
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        border-radius: 0.85rem;
+    }
+    .dashboard-header h2 {
+        font-size: 1.25rem;
+    }
+    .dashboard-header p {
+        font-size: 0.85rem !important;
+    }
+    .dashboard-header .badge {
+        font-size: 0.75rem !important;
+        padding: 0.35rem 0.75rem !important;
+    }
+
+    /* Grid Stat Card 2 Kolom di HP */
+    .stat-card .card-body {
+        padding: 0.85rem;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.5rem !important;
+    }
+    .stat-icon-box {
+        width: 42px;
+        height: 42px;
+        font-size: 1.35rem;
+        border-radius: 0.75rem;
+    }
+    .stat-card small {
+        font-size: 0.68rem !important;
+        display: block;
+        line-height: 1.2;
+    }
+    .stat-card h3 {
+        font-size: 1.3rem !important;
+    }
+    .stat-card h5 {
+        font-size: 0.95rem !important;
+    }
+
+    .quick-action-card {
+        padding: 1rem 0.75rem;
+    }
+    .quick-action-card i {
+        font-size: 1.5rem !important;
+        margin-bottom: 0.35rem !important;
+    }
+    .quick-action-card span {
+        font-size: 0.82rem;
+    }
+
+    .info-card-body {
+        padding: 1.1rem !important;
+    }
+    .info-reminder {
+        padding: 0.85rem !important;
+    }
+    .info-reminder i {
+        font-size: 1.4rem !important;
+    }
+}
 </style>
 
 <div class="content-wrapper">
-    <div class="container-fluid pt-4 px-4 pb-5">
+    <div class="container-fluid pt-3 pt-md-4 px-2 px-md-4 pb-5">
         
         <!-- Welcome Banner -->
-        <div class="dashboard-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="dashboard-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div style="z-index: 1;">
                 <h2 class="fw-bold mb-1">Selamat Datang, <?= esc($nama_siswa ?? 'Siswa') ?>! 👋</h2>
-                <p class="mb-0 opacity-75 fs-5">Tetap semangat belajar dan raih mimpimu hari ini.</p>
+                <p class="mb-0 opacity-90 fs-6">Tetap semangat belajar dan raih mimpimu hari ini.</p>
             </div>
             <div style="z-index: 1;">
                 <span class="badge bg-white text-primary px-3 py-2 rounded-pill fs-6 shadow-sm">
@@ -87,84 +159,96 @@
             </div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="row g-4 mb-5">
-            <div class="col-12 col-sm-6 col-lg-3">
-                <div class="card stat-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="stat-icon-box stat-icon-primary">
-                            <i class="bi bi-shield-fill-check"></i>
-                        </div>
-                        <div>
-                            <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Poin Karakter</small>
-                            <h3 class="fw-bold mb-0 text-dark"><?= esc($poin_data['poin_akhir'] ?? 100) ?></h3>
+        <!-- STAT CARDS (2 Kolom di HP, 4 Kolom di Desktop) -->
+        <div class="row g-2 g-md-4 mb-4 mb-md-5">
+            <!-- Poin Karakter -->
+            <div class="col-6 col-lg-3">
+                <a href="<?= base_url('siswa/kedisiplinan') ?>" class="text-decoration-none text-reset">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon-box stat-icon-primary">
+                                <i class="bi bi-shield-fill-check"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Poin Karakter</small>
+                                <h3 class="fw-bold mb-0 text-dark"><?= esc($poin_data['poin_akhir'] ?? 100) ?></h3>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
-                <div class="card stat-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="stat-icon-box stat-icon-success">
-                            <i class="bi bi-calendar-check-fill"></i>
-                        </div>
-                        <div>
-                            <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Kehadiran</small>
-                            <h3 class="fw-bold mb-0 text-dark"><?= esc($persentaseHadir ?? 0) ?>%</h3>
+            <!-- Kehadiran -->
+            <div class="col-6 col-lg-3">
+                <a href="<?= base_url('siswa/kehadiran') ?>" class="text-decoration-none text-reset">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon-box stat-icon-success">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Kehadiran</small>
+                                <h3 class="fw-bold mb-0 text-dark"><?= esc($persentaseHadir ?? 0) ?>%</h3>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
-                <div class="card stat-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="stat-icon-box stat-icon-warning">
-                            <i class="bi bi-check2-square"></i>
-                        </div>
-                        <div>
-                            <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Tugas Selesai</small>
-                            <h3 class="fw-bold mb-0 text-dark"><?= esc($tugasSelesai ?? 0) ?></h3>
+            <!-- Tugas Selesai -->
+            <div class="col-6 col-lg-3">
+                <a href="<?= base_url('siswa/tugas') ?>" class="text-decoration-none text-reset">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon-box stat-icon-warning">
+                                <i class="bi bi-check2-square"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">Tugas Selesai</small>
+                                <h3 class="fw-bold mb-0 text-dark"><?= esc($tugasSelesai ?? 0) ?></h3>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
-                <div class="card stat-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="stat-icon-box stat-icon-purple">
-                            <i class="bi bi-book-half"></i>
-                        </div>
-                        <div>
-                            <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">E-Perpus</small>
-                            <h5 class="fw-bold mb-0 text-dark mt-1">Akses Buku</h5>
+            <!-- E-Perpus -->
+            <div class="col-6 col-lg-3">
+                <a href="<?= base_url('siswa/ebook') ?>" class="text-decoration-none text-reset">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon-box stat-icon-purple">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted fw-bold text-uppercase" style="letter-spacing: 0.5px;">E-Perpus</small>
+                                <h5 class="fw-bold mb-0 text-dark mt-1">Akses Buku</h5>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-3 g-md-4">
             <!-- INFO LENGKAP -->
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm h-100" style="border-radius: 1rem;">
-                    <div class="card-body p-4">
-                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                    <div class="card-body p-3 p-md-4 info-card-body">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 fs-6 fs-md-5">
                             <i class="bi bi-info-circle-fill text-primary"></i> Pusat Informasi Akademik
                         </h5>
-                        <p class="text-muted mb-4" style="line-height: 1.8;">
+                        <p class="text-muted mb-3 mb-md-4" style="line-height: 1.7; font-size: 0.92rem;">
                             Melalui portal ini, kamu dapat dengan mudah mengakses semua kebutuhan belajar digitalmu. 
                             Jangan lupa untuk secara rutin mengecek <strong>Materi</strong> terbaru, mengumpulkan <strong>Tugas</strong> sebelum tenggat waktu, serta melihat <strong>Raport Digital</strong> kamu untuk memantau perkembangan nilai akademikmu.
                         </p>
                         
-                        <div class="p-3 bg-light rounded-3 border">
-                            <div class="d-flex align-items-center gap-3">
-                                <i class="bi bi-bell-fill text-warning fs-3"></i>
+                        <div class="p-3 bg-light rounded-3 border info-reminder">
+                            <div class="d-flex align-items-start align-items-sm-center gap-3">
+                                <i class="bi bi-bell-fill text-warning fs-4 flex-shrink-0"></i>
                                 <div>
-                                    <h6 class="fw-bold mb-1">Pengingat!</h6>
-                                    <small class="text-muted">Pastikan kamu selalu mengecek jadwal kelas dan menyelesaikan tugas tepat waktu untuk menjaga poin karaktermu tetap tinggi.</small>
+                                    <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Pengingat!</h6>
+                                    <small class="text-muted d-block" style="line-height: 1.4;">Pastikan kamu selalu mengecek jadwal kelas dan menyelesaikan tugas tepat waktu untuk menjaga poin karaktermu tetap tinggi.</small>
                                 </div>
                             </div>
                         </div>
@@ -175,19 +259,24 @@
             <!-- QUICK ACTIONS -->
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm h-100 bg-light" style="border-radius: 1rem;">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-4 text-uppercase text-muted" style="letter-spacing: 1px;">Akses Cepat</h6>
+                    <div class="card-body p-3 p-md-4">
+                        <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 1px; font-size: 0.8rem;">Akses Cepat</h6>
                         
-                        <div class="d-grid gap-3">
-                            <a href="<?= base_url('siswa/tugas') ?>" class="quick-action-card">
-                                <i class="bi bi-pencil-square fs-3 text-primary mb-2 d-block"></i>
-                                <span class="fw-semibold">Lihat Tugas</span>
-                            </a>
+                        <!-- Grid 2 kolom di HP, 1 kolom di Desktop -->
+                        <div class="row g-2 g-md-3">
+                            <div class="col-6 col-lg-12">
+                                <a href="<?= base_url('siswa/tugas') ?>" class="quick-action-card">
+                                    <i class="bi bi-pencil-square fs-3 text-primary mb-2 d-block"></i>
+                                    <span class="fw-semibold">Lihat Tugas</span>
+                                </a>
+                            </div>
                             
-                            <a href="<?= base_url('siswa/rapor') ?>" class="quick-action-card">
-                                <i class="bi bi-award fs-3 text-success mb-2 d-block"></i>
-                                <span class="fw-semibold">Rapor Digital</span>
-                            </a>
+                            <div class="col-6 col-lg-12">
+                                <a href="<?= base_url('siswa/rapor') ?>" class="quick-action-card">
+                                    <i class="bi bi-award fs-3 text-success mb-2 d-block"></i>
+                                    <span class="fw-semibold">Rapor Digital</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

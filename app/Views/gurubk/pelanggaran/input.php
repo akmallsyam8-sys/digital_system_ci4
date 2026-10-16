@@ -274,21 +274,29 @@
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
 </style>
 
 <div class="content-wrapper">
 
-    <!-- Hero Header -->
-    <div class="page-hero">
-        <div class="d-flex align-items-center gap-3" style="position:relative;z-index:1;">
-            <div class="hero-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
-            <div>
-                <h4 class="fw-bold mb-1" style="font-size:1.25rem;">Lapor Pelanggaran Siswa</h4>
-                <p class="mb-0" style="opacity:.85;font-size:.875rem;">Catat pelanggaran kedisiplinan siswa secara langsung pada tabel.</p>
-            </div>
+    <!-- Page Header Card -->
+    <div class="page-header-card">
+        <div>
+            <h3 class="m-0"><i class="bi bi-shield-exclamation me-2"></i> Lapor Pelanggaran</h3>
+            <p>Catat pelanggaran kedisiplinan siswa secara langsung pada tabel.</p>
+        </div>
+        <div>
+            <a href="<?= base_url('gurubk/pelanggaran') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-clock-history me-1"></i> Riwayat
+            </a>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- Flash Message -->
     <?php if (session()->getFlashdata('success')): ?>
     <div class="flash-success">
@@ -484,6 +492,7 @@
             </div>
         </div>
 
+    </div>
     </div>
 </div>
 

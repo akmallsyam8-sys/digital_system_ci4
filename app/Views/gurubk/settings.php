@@ -1,18 +1,26 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
-<div class="content-wrapper" id="app">
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="content-wrapper" id="app">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-gear-fill text-primary me-2"></i> Pengaturan Presensi</h3>
-            <p class="text-muted mb-0">Atur batasan jam masuk dan jam pulang untuk menentukan status keterlambatan.</p>
+            <h3 class="m-0"><i class="bi bi-gear-fill me-2"></i> Pengaturan Presensi &amp; BK</h3>
+            <p>Atur batasan jam masuk, toleransi keterlambatan, dan bobot poin otomatis.</p>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <div class="row">
         <div class="col-md-6">
-            <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
                     <h5 class="fw-bold text-dark"><i class="bi bi-clock text-primary me-2"></i> Konfigurasi Waktu</h5>
                 </div>
@@ -163,7 +171,7 @@
             </div>
         </div>
     </div>
-
+    </div>
 </div>
 
 <script src="<?= base_url('js/vue.global.prod.js') ?>"></script>

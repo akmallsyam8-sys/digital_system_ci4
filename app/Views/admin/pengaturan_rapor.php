@@ -1,14 +1,27 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-gear-fill text-primary me-2"></i> Pengaturan Rapor</h3>
-            <p class="text-muted mb-0">Atur bobot persentase perhitungan nilai akhir rapor.</p>
+            <h3 class="m-0"><i class="bi bi-gear-fill me-2"></i> Pengaturan Rapor</h3>
+            <p>Atur bobot persentase perhitungan nilai akhir rapor.</p>
+        </div>
+        <div class="d-none d-sm-block">
+            <span class="badge bg-white text-primary px-3 py-2 rounded-pill shadow-sm">
+                <i class="bi bi-sliders me-1"></i> Konfigurasi
+            </span>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>

@@ -1,30 +1,42 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card">
         <div>
-            <a href="<?= base_url('guru/nilai') ?>" class="btn btn-light btn-sm shadow-sm rounded-pill mb-2"><i class="bi bi-arrow-left"></i> Kembali</a>
-            <h3 class="fw-bold m-0"><i class="bi bi-pencil-square text-primary me-2"></i> Input Nilai Siswa</h3>
-            <p class="text-muted mb-0">Kelas: <span class="badge bg-secondary"><?= esc($kelas['nama_kelas']) ?></span> | Mapel: <span class="badge bg-primary"><?= esc($mapel['nama_mapel']) ?></span></p>
+            <h3 class="m-0"><i class="bi bi-pencil-square me-2"></i> Input Nilai Siswa</h3>
+            <p>Kelas <?= esc($kelas['nama_kelas']) ?> &bull; <?= esc($mapel['nama_mapel']) ?> &bull; TA: <?= esc($tahun_ajaran) ?> (<?= esc($semester) ?>)</p>
+        </div>
+        <div>
+            <a href="<?= base_url('guru/nilai') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>
 
-        <div class="card border-0 shadow-sm rounded-4 mb-5 glass-panel">
-            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-3 px-md-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="fw-bold text-dark"><i class="bi bi-table text-primary me-2"></i> Daftar Nilai</h5>
-                    <div>
+                    <h5 class="fw-bold text-dark m-0"><i class="bi bi-table text-primary me-2"></i> Form Pengisian Nilai</h5>
+                    <div class="d-flex gap-2">
                         <span class="badge bg-light text-dark border">Semester: <?= esc($semester) ?></span>
                         <span class="badge bg-light text-dark border">TA: <?= esc($tahun_ajaran) ?></span>
                     </div>
                 </div>
             </div>
-            <div class="card-body px-4 pb-4 mt-2">
+            <div class="card-body px-3 px-md-4 pb-4 mt-2">
                 <form action="<?= base_url('guru/nilai/save') ?>" method="post">
                     <input type="hidden" name="id_kelas" value="<?= $id_kelas ?>">
                     <input type="hidden" name="id_mapel" value="<?= $id_mapel ?>">

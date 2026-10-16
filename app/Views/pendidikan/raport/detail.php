@@ -7,32 +7,41 @@
         #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
         .no-print { display: none !important; }
     }
+    @media (max-width: 767.98px) {
+        .content-wrapper { padding: 10px 8px !important; }
+        .raport-detail-header h3 { font-size: 1.25rem !important; }
+        .raport-detail-header p { font-size: 0.82rem !important; }
+        .card-body { padding: 1rem !important; }
+        .table-responsive table { font-size: 0.82rem !important; }
+    }
 </style>
 <div class="content-wrapper">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pt-3 px-4">
+    <div class="page-header-card no-print">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-person-lines-fill text-primary me-2"></i> E-Raport Detail</h3>
-            <p class="text-muted mb-0">Rincian nilai dan absensi siswa.</p>
+            <h3 class="m-0"><i class="bi bi-person-lines-fill me-2"></i> E-Raport Detail</h3>
+            <p>Rincian capaian nilai akademik dan absensi siswa.</p>
         </div>
-        <div>
+        <div class="d-flex align-items-center gap-1 gap-md-2">
             <?php if(isset($is_history) && $is_history): ?>
-                <a href="<?= base_url('pendidikan/histori_raport') ?>" class="btn btn-light shadow-sm rounded-pill px-4 me-2"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+                <a href="<?= base_url('pendidikan/histori_raport') ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
             <?php else: ?>
-                <a href="<?= base_url('pendidikan/raport/siswa/'.$siswa['id_kelas']) ?>" class="btn btn-light shadow-sm rounded-pill px-4 me-2"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+                <a href="<?= base_url('pendidikan/raport/siswa/'.$siswa['id_kelas']) ?>" class="btn btn-light shadow-sm rounded-pill px-3 py-1 py-md-2 btn-sm text-primary fw-semibold"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
             <?php endif; ?>
             
-            <div class="btn-group shadow-sm">
-                <button type="button" class="btn btn-primary rounded-start-pill px-3" onclick="window.print()">
+            <div class="btn-group shadow-sm position-relative">
+                <button type="button" class="btn btn-light shadow-sm rounded-start-pill px-3 py-1 py-md-2 btn-sm text-dark fw-semibold" onclick="window.print()">
                     <i class="bi bi-printer me-1"></i> Print
                 </button>
-                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split rounded-end-pill" data-bs-toggle="dropdown" aria-expanded="false">
+                <button type="button" class="btn btn-light shadow-sm dropdown-toggle dropdown-toggle-split rounded-end-pill px-2 py-1 py-md-2 btn-sm text-dark" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                     <span class="visually-hidden">Toggle Dropdown</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg" style="min-width: 180px; z-index: 1055;">
+                    <li><h6 class="dropdown-header text-uppercase fw-bold small text-muted">Format Standar</h6></li>
                     <li><a class="dropdown-item" href="<?= base_url('pendidikan/raport/export_pdf/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF</a></li>
                     <li><a class="dropdown-item" href="<?= base_url('pendidikan/raport/export_excel/'.$siswa['id']) ?>"><i class="bi bi-file-excel text-success me-2"></i> Export Excel</a></li>
                     <li><a class="dropdown-item" href="<?= base_url('pendidikan/raport/export_word/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word</a></li>
                     <li><hr class="dropdown-divider"></li>
+                    <li><h6 class="dropdown-header text-uppercase fw-bold small text-muted">Format Arab</h6></li>
                     <li><a class="dropdown-item" href="<?= base_url('pendidikan/raport/export_pdf_arab/'.$siswa['id']) ?>"><i class="bi bi-file-pdf text-danger me-2"></i> Export PDF (Arab)</a></li>
                     <li><a class="dropdown-item" href="<?= base_url('pendidikan/raport/export_word_arab/'.$siswa['id']) ?>"><i class="bi bi-file-word text-primary me-2"></i> Export Word (Arab)</a></li>
                 </ul>
@@ -40,7 +49,7 @@
         </div>
     </div>
 
-    <div class="px-4">
+    <div class="px-2 px-md-4">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success border-0 shadow-sm rounded-3"><i class="bi bi-check-circle-fill me-2"></i> <?= session()->getFlashdata('success') ?></div>
         <?php endif; ?>

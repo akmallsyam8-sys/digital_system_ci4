@@ -1,34 +1,47 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
-<div class="content-wrapper">
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="content-wrapper">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-card-checklist text-primary me-2"></i> Data Presensi Siswa</h3>
-            <p class="text-muted mb-0">Log kehadiran harian siswa dari mesin RFID.</p>
+            <h3 class="m-0"><i class="bi bi-card-checklist me-2"></i> Presensi Siswa</h3>
+            <p>Log kehadiran harian siswa terintegrasi mesin RFID.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-calendar-check me-1"></i> <?= date('d M Y', strtotime($tanggal_awal)) ?>
+            </span>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- FILTER TANGGAL -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4">
-            <form action="" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-2">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4">
+            <form action="" method="GET" class="row g-2 g-md-3 align-items-end">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-bold text-muted small">Tgl Awal</label>
-                    <input type="date" name="tanggal_awal" class="form-control" value="<?= $tanggal_awal ?>" required>
+                    <input type="date" name="tanggal_awal" class="form-control rounded-3" value="<?= $tanggal_awal ?>" required>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-bold text-muted small">Tgl Akhir</label>
-                    <input type="date" name="tanggal_akhir" class="form-control" value="<?= $tanggal_akhir ?>" required>
+                    <input type="date" name="tanggal_akhir" class="form-control rounded-3" value="<?= $tanggal_akhir ?>" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
                     <label class="form-label fw-bold text-muted small">Cari Nama</label>
-                    <input type="text" name="nama" class="form-control" value="<?= esc($namaFilter) ?>" placeholder="Nama siswa...">
+                    <input type="text" name="nama" class="form-control rounded-3" value="<?= esc($namaFilter) ?>" placeholder="Nama siswa...">
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
                     <label class="form-label fw-bold text-muted small">Status</label>
-                    <select name="status" class="form-select">
+                    <select name="status" class="form-select rounded-3">
                         <option value="">Semua Siswa</option>
                         <option value="hadir" <?= $statusFilter === 'hadir' ? 'selected' : '' ?>>Hadir Tepat Waktu</option>
                         <option value="terlambat" <?= $statusFilter === 'terlambat' ? 'selected' : '' ?>>Terlambat</option>
@@ -36,8 +49,8 @@
                         <option value="tidak_hadir" <?= $statusFilter === 'tidak_hadir' ? 'selected' : '' ?>>Tidak Hadir / Alpa / Belum Tap</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-elegant w-100 shadow-sm">
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 shadow-sm fw-semibold">
                         <i class="bi bi-filter me-1"></i> Tampilkan
                     </button>
                 </div>
@@ -46,8 +59,8 @@
     </div>
 
     <!-- SUMMARY CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 bg-success bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -60,7 +73,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 bg-warning bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -73,7 +86,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 bg-danger bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -86,7 +99,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 bg-secondary bg-opacity-10">
                 <div class="card-body p-3 d-flex align-items-center">
                     <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
@@ -192,6 +205,7 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

@@ -1,35 +1,49 @@
 <?= view('layout/header') ?>
 <?= view('layout/sidebar') ?>
 
+<style>
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
+}
+</style>
+
 <div class="content-wrapper" id="app">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-toggle-on text-primary me-2"></i> Status Kehadiran Pintar (Izin/Sakit)</h3>
-            <p class="text-muted mb-0">Aktifkan saklar Sakit/Izin. Sistem akan otomatis mengisi absen siswa setiap hari agar terhindar dari Alpa.</p>
+            <h3 class="m-0"><i class="bi bi-toggle-on me-2"></i> Status Kehadiran Pintar</h3>
+            <p>Aktifkan status Sakit/Izin. Sistem otomatis mencatat presensi agar terhindar dari Alpa.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-people me-1"></i> {{ filteredSiswa.length }} Siswa
+            </span>
         </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- FILTER -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 glass-panel">
-        <div class="card-body p-4">
-            <form @submit.prevent class="row g-3">
-                <div class="col-md-5">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4">
+            <form @submit.prevent class="row g-2 g-md-3">
+                <div class="col-12 col-md-5">
                     <label class="form-label fw-bold text-muted small">Filter Kelas</label>
-                    <select class="form-select" v-model="kelasFilter">
+                    <select class="form-select rounded-3" v-model="kelasFilter">
                         <option value="">Semua Kelas</option>
                         <option v-for="kls in kelasList" :key="kls" :value="kls">{{ kls }}</option>
                     </select>
                 </div>
-                <div class="col-md-7">
+                <div class="col-12 col-md-7">
                     <label class="form-label fw-bold text-muted small">Cari Nama (Real-time)</label>
-                    <input type="text" class="form-control" v-model="namaFilter" placeholder="Ketik nama siswa...">
+                    <input type="text" class="form-control rounded-3" v-model="namaFilter" placeholder="Ketik nama siswa...">
                 </div>
             </form>
         </div>
     </div>
 
     <!-- TABLE -->
-    <div class="card border-0 shadow-sm rounded-4 mb-5">
+    <div class="card border-0 shadow-sm rounded-4 mb-5 bg-white">
         <div class="card-body px-4 pb-4 pt-4">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 text-nowrap">
@@ -78,6 +92,7 @@
                 </table>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

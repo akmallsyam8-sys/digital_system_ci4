@@ -2,26 +2,10 @@
 <?= view('layout/sidebar') ?>
 
 <style>
-.dashboard-header {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-    border-radius: 1rem;
-    padding: 2.5rem;
-    color: white;
-    margin-bottom: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    position: relative;
-    overflow: hidden;
-}
-.dashboard-header::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    right: -20%;
-    width: 300px;
-    height: 300px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 50%;
-    transform: rotate(45deg);
+@media (max-width: 767.98px) {
+    .content-wrapper {
+        padding: 10px 8px !important;
+    }
 }
 .stat-card {
     border-radius: 1rem;
@@ -64,18 +48,21 @@
 </style>
 
 <div class="content-wrapper">
-    <div class="dashboard-header">
-        <h2 class="fw-bold mb-2">Histori & Statistik Kedisiplinan Lintas Tahun</h2>
-        <p class="mb-0 opacity-75">Pantau jejak rekam pelanggaran dan penghargaan seluruh siswa sekolah</p>
+    <div class="page-header-card">
+        <div>
+            <h3 class="m-0"><i class="bi bi-graph-up-arrow me-2"></i> Histori Kedisiplinan</h3>
+            <p>Statistik dan rekam jejak pelanggaran serta penghargaan lintas tahun ajaran.</p>
+        </div>
     </div>
 
+    <div class="px-2 px-md-4">
     <!-- Filter Bar -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-4">
-            <form action="" method="GET" class="d-flex align-items-end gap-3">
-                <div style="flex-grow: 1; max-width: 300px;">
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-3 p-md-4">
+            <form action="" method="GET" class="d-flex flex-column flex-sm-row align-items-sm-end gap-2 gap-sm-3">
+                <div style="flex-grow: 1; max-width: 320px;">
                     <label class="form-label fw-bold small text-muted">Pilih Tahun Ajaran</label>
-                    <select class="form-select border-2" name="ta" onchange="this.form.submit()">
+                    <select class="form-select rounded-pill" name="ta" onchange="this.form.submit()">
                         <option value="all" <?= $id_ta == 'all' ? 'selected' : '' ?>>-- Semua Tahun Ajaran --</option>
                         <?php foreach($semua_ta as $t): ?>
                             <option value="<?= $t['id'] ?>" <?= $id_ta == $t['id'] ? 'selected' : '' ?>>
@@ -85,7 +72,7 @@
                     </select>
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-primary px-4 fw-bold">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm w-100">
                         <i class="bi bi-funnel-fill me-1"></i> Filter Data
                     </button>
                 </div>
@@ -234,6 +221,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </div>
 

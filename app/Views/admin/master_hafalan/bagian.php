@@ -2,10 +2,15 @@
 <?= view('layout/sidebar') ?>
 
 <div class="content-wrapper" id="app">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="page-header-card">
         <div>
-            <h3 class="fw-bold m-0"><i class="bi bi-list-ol text-primary me-2"></i> Pengaturan Hafalan per Program</h3>
-            <p class="text-muted mb-0">Atur jenis hafalan apa saja yang wajib/berlaku untuk masing-masing program.</p>
+            <h3 class="m-0"><i class="bi bi-list-ol me-2"></i> Pengaturan Hafalan per Program</h3>
+            <p>Atur jenis hafalan apa saja yang wajib/berlaku untuk masing-masing program.</p>
+        </div>
+        <div class="d-none d-sm-block">
+            <span class="badge bg-white text-primary px-3 py-2 rounded-pill shadow-sm">
+                <i class="bi bi-bookmark-check me-1"></i> Target Program
+            </span>
         </div>
     </div>
 
