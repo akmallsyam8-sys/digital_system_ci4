@@ -19,10 +19,13 @@ class PresensiMengajar extends \App\Controllers\Pengawas
         // 2. Filter Request
         $filterProgram = $this->request->getGet('program');
         $filterKelas   = $this->request->getGet('kelas');
-        $filterKeyword = $this->request->getGet('q');
+        $filterGuru    = $this->request->getGet('guru');
+        $filterMapel   = $this->request->getGet('mapel');
 
-        // 3. Master Program
+        // 3. Master Data untuk Filter Dropdown
         $masterPrograms = $db->table('tb_program')->orderBy('id', 'ASC')->get()->getResultArray();
+        $guruList       = $db->table('tb_guru')->select('id, nama, nip')->orderBy('nama', 'ASC')->get()->getResultArray();
+        $mapelList      = $db->table('tb_mata_pelajaran')->select('id, nama_mapel, kode_mapel')->orderBy('nama_mapel', 'ASC')->get()->getResultArray();
 
         // 4. Master Kelas untuk Filter Dropdown
         $kelasBuilder = $db->table('tb_kelas')->orderBy('nama_kelas', 'ASC');
@@ -33,10 +36,10 @@ class PresensiMengajar extends \App\Controllers\Pengawas
 
         // 5. Query Data Presensi Mengajar Guru (Semester Aktif)
         $whereClause = "";
-        $params = [$idTa];
+        $params = [$idTa, $idTa];
 
         if (!empty($filterProgram)) {
-            $whereClause .= " AND kl.id_program = ?";
+            $whereClause .= " AND EXISTS (SELECT 1 FROM tb_kelas k WHERE (FIND_IN_SET(k.id, jm.id_kelas) OR k.id = jm.id_kelas) AND k.id_program = ?)";
             $params[] = $filterProgram;
         }
 
@@ -46,11 +49,16 @@ class PresensiMengajar extends \App\Controllers\Pengawas
             $params[] = $filterKelas;
         }
 
-        if (!empty($filterKeyword)) {
-            $whereClause .= " AND (mp.nama_mapel LIKE ? OR g.nama LIKE ? OR kl.nama_kelas LIKE ?)";
-            $params[] = "%{$filterKeyword}%";
-            $params[] = "%{$filterKeyword}%";
-            $params[] = "%{$filterKeyword}%";
+        if (!empty($filterGuru)) {
+            $whereClause .= " AND (FIND_IN_SET(?, jm.id_guru) OR jm.id_guru = ?)";
+            $params[] = $filterGuru;
+            $params[] = $filterGuru;
+        }
+
+        if (!empty($filterMapel)) {
+            $whereClause .= " AND (FIND_IN_SET(?, jm.id_mapel) OR jm.id_mapel = ?)";
+            $params[] = $filterMapel;
+            $params[] = $filterMapel;
         }
 
         $dataPresensi = [];
@@ -60,31 +68,75 @@ class PresensiMengajar extends \App\Controllers\Pengawas
             $sql = "
                 SELECT 
                     jm.id as id_jadwal,
-                    mp.nama_mapel,
-                    mp.kode_mapel,
-                    g.nama as nama_guru,
-                    g.nip,
-                    kl.id as id_kelas,
-                    kl.nama_kelas,
-                    kl.id_program,
-                    pr.nama_program,
+                    jm.hari,
+                    jm.jam_mulai,
+                    jm.jam_selesai,
+                    jm.sesi_waktu,
+                    (SELECT GROUP_CONCAT(CONCAT(mp.nama_mapel, '::', COALESCE(mp.kode_mapel, '')) SEPARATOR '||') 
+                     FROM tb_mata_pelajaran mp 
+                     WHERE FIND_IN_SET(mp.id, jm.id_mapel) OR mp.id = jm.id_mapel
+                    ) as raw_mapel,
+                    (SELECT GROUP_CONCAT(CONCAT(g.nama, '::', COALESCE(g.nip, '')) SEPARATOR '||') 
+                     FROM tb_guru g 
+                     WHERE FIND_IN_SET(g.id, jm.id_guru) OR g.id = jm.id_guru
+                    ) as raw_guru,
+                    (SELECT GROUP_CONCAT(kl.nama_kelas SEPARATOR ', ') 
+                     FROM tb_kelas kl 
+                     WHERE FIND_IN_SET(kl.id, jm.id_kelas) OR kl.id = jm.id_kelas
+                    ) as list_kelas,
+                    (SELECT kl.id_program 
+                     FROM tb_kelas kl 
+                     WHERE FIND_IN_SET(kl.id, jm.id_kelas) OR kl.id = jm.id_kelas 
+                     LIMIT 1
+                    ) as id_program,
+                    (SELECT pr.nama_program 
+                     FROM tb_kelas kl 
+                     JOIN tb_program pr ON pr.id = kl.id_program 
+                     WHERE (FIND_IN_SET(kl.id, jm.id_kelas) OR kl.id = jm.id_kelas) 
+                     LIMIT 1
+                    ) as nama_program,
                     COUNT(DISTINCT ap.tanggal) as total_absen,
                     MAX(ap.tanggal) as terakhir_absen
                 FROM tb_jadwal_mengajar jm
-                JOIN tb_mata_pelajaran mp ON (FIND_IN_SET(mp.id, jm.id_mapel) OR mp.id = jm.id_mapel)
-                JOIN tb_guru g ON g.id = jm.id_guru
-                JOIN tb_kelas kl ON (FIND_IN_SET(kl.id, jm.id_kelas) OR kl.id = jm.id_kelas)
-                LEFT JOIN tb_program pr ON pr.id = kl.id_program
                 LEFT JOIN tb_absensi_pelajaran ap ON ap.id_jadwal = jm.id AND ap.id_tahun_ajaran = ?
-                WHERE 1=1 {$whereClause}
-                GROUP BY jm.id, mp.id, g.id, kl.id, pr.id
-                ORDER BY COALESCE(pr.id, 999999) ASC, mp.nama_mapel ASC, kl.nama_kelas ASC
+                WHERE jm.id_tahun_ajaran = ? {$whereClause}
+                GROUP BY jm.id
+                ORDER BY FIELD(jm.hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'), jm.jam_mulai ASC
             ";
             $dataPresensi = $db->query($sql, $params)->getResultArray();
 
-            foreach ($dataPresensi as $dp) {
+            foreach ($dataPresensi as &$dp) {
                 $totalSesiMengajar += (int)$dp['total_absen'];
+
+                // Parse mapel
+                $mapelItems = [];
+                if (!empty($dp['raw_mapel'])) {
+                    $mParts = explode('||', $dp['raw_mapel']);
+                    foreach ($mParts as $mp) {
+                        $pair = explode('::', $mp);
+                        $mapelItems[] = [
+                            'nama' => $pair[0] ?? '',
+                            'kode' => $pair[1] ?? ''
+                        ];
+                    }
+                }
+                $dp['mapel_list'] = $mapelItems;
+
+                // Parse guru
+                $guruItems = [];
+                if (!empty($dp['raw_guru'])) {
+                    $gParts = explode('||', $dp['raw_guru']);
+                    foreach ($gParts as $gp) {
+                        $pair = explode('::', $gp);
+                        $guruItems[] = [
+                            'nama' => $pair[0] ?? '',
+                            'nip'  => $pair[1] ?? ''
+                        ];
+                    }
+                }
+                $dp['guru_list'] = $guruItems;
             }
+            unset($dp);
         }
 
         // 6. Kelompokkan Data Berdasarkan Program (Opsi 2: Grouped Cards)
@@ -145,9 +197,12 @@ class PresensiMengajar extends \App\Controllers\Pengawas
             'totalSesiMengajar'   => $totalSesiMengajar,
             'totalJadwal'         => count($dataPresensi),
             'kelasList'           => $kelasList,
+            'guruList'            => $guruList,
+            'mapelList'           => $mapelList,
             'filterProgram'       => $filterProgram,
             'filterKelas'         => $filterKelas,
-            'filterKeyword'       => $filterKeyword
+            'filterGuru'          => $filterGuru,
+            'filterMapel'         => $filterMapel
         ];
 
         return view('pengawas/presensi_mengajar/index', $data);

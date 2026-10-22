@@ -1,0 +1,56 @@
+DAFTAR FILE YANG PERLU DI-UPLOAD ULANG
+Fitur: 
+1. Filter Pencarian Guru & Mata Pelajaran (Form Jadwal Mengajar)
+2. Dukungan Multi-Mapel & Multi-Guru pada Rekap Kehadiran (Siswa, Admin, Guru, BK)
+3. Penyederhanaan Tabel Presensi Mengajar Pengawas (1 Baris per Sesi KBM)
+4. Tampilan & Fungsionalitas Rekap Absen di Panel Guru (Overview Sesi & Detail Santri)
+
+Tanggal Pembaruan: 22 Oktober 2026
+
+----------------------------------------------------------------------
+FILE YANG DIUBAH / PERLU DI-UPLOAD ULANG:
+----------------------------------------------------------------------
+1. app/Views/admin/jadwal.php
+   - Penambahan fitur pencarian dropdown untuk Guru Pengampu.
+   - Penambahan fitur pencarian filter untuk checkbox Mata Pelajaran.
+   - Penambahan badge counter dinamis ("X dipilih") untuk multi-mapel.
+   - Validasi form jadwal dan reset filter saat modal ditutup.
+
+2. app/Controllers/Siswa/Kehadiran.php
+   - Perbaikan query JOIN mata pelajaran menggunakan FIND_IN_SET.
+   - Seluruh mapel pada jadwal yang memuat 2-3 mapel sekaligus kini muncul lengkap di rekap kehadiran akun siswa.
+
+3. app/Controllers/Admin/Presensi.php
+   - Perbaikan query presensi pelajaran admin agar mendukung multi-mapel dan multi-kelas.
+
+4. app/Controllers/GuruBK/Siswa.php
+   - Perbaikan query riwayat absensi pelajaran pada detail profil santri di panel Guru BK untuk menampilkan seluruh mapel dalam sesi jadwal.
+
+5. app/Controllers/Guru/Absensi.php
+   - Penyesuaian query dashboard absensi guru & rekap agar mendukung jadwal multi-guru (team teaching) dan multi-mapel.
+   - Penambahan data ringkasan sesi mengajar (overview), fallback otomatis siswa pada kelas gabungan jadwal, dan dukungan filter per jadwal langsung.
+
+6. app/Views/guru/absensi_rekap.php
+   - Perombakan tampilan rekap absen guru:
+     * Kondisi Awal: Menampilkan tabel ringkasan seluruh sesi mengajar KBM guru (Hari, Jam, Mapel, Kelas, Total Pertemuan, Terakhir Diabsen, tombol aksi "Rekap Santri"). Halaman tidak lagi kosong/blank.
+     * Kondisi Filter: Kartu statistik (Total Pertemuan, Total Santri, Mapel, Kelas) dan tabel akumulasi kehadiran per santri (Hadir, Izin, Sakit, Alpa, Bolos, Persentase dengan progress bar).
+     * Filter fleksibel: Dropdown Pilih Sesi Jadwal langsung atau Filter Kelas & Filter Mapel dengan tombol reset.
+
+7. app/Views/guru/absensi.php
+   - Penambahan tombol navigasi tab di header: "Isi Absensi Kelas" dan "Rekap Kehadiran" agar guru mudah berpindah menu.
+
+8. app/Views/guru/dashboard.php
+   - Penambahan shortcut kartu "Rekap Absen" pada Menu Aksi Cepat Dashboard Guru.
+
+9. app/Controllers/Pengawas/PresensiMengajar.php
+   - Restrukturisasi query monitoring presensi guru: menggabungkan data per sesi jadwal KBM sehingga tidak terjadi perkalian baris (Cartesian product) antara multi-mapel dan multi-kelas.
+   - Pemisahan parameter filter: menyediakan dropdown terpisah untuk Guru Pengampu dan Mata Pelajaran.
+
+10. app/Views/pengawas/presensi_mengajar/index.php
+    - Penyederhanaan tabel: 1 baris untuk 1 sesi KBM lengkap dengan badge seluruh mapel yang diampu, guru pengampu, daftar kelas gabungan, hari & jam, status jumlah absen, dan tanggal terakhir mengabsen.
+    - Pemisahan input filter pencarian menjadi 4 dropdown spesifik: Program, Kelas, Guru Pengampu, dan Mata Pelajaran (lengkap dengan auto-submit dan tombol reset).
+
+----------------------------------------------------------------------
+CATATAN KHUSUS DATABASE (PEMBERSIHAN DATA TEST):
+----------------------------------------------------------------------
+- Riwayat absensi pelajaran tanggal 2026-10-22 (39 data test) telah dibersihkan dari tabel tb_absensi_pelajaran di database lokal, sehingga Anda dapat melakukan pengetesan ulang dari kondisi bersih.

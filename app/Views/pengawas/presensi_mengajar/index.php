@@ -171,11 +171,11 @@
         <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
             <div class="card-body p-3 p-md-4">
                 <form action="" method="GET" class="row g-2 g-md-3 align-items-end">
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold text-muted mb-1">
-                            <i class="bi bi-tag-fill text-primary me-1"></i> Filter Program
+                            <i class="bi bi-tag-fill text-primary me-1"></i> Program
                         </label>
-                        <select name="program" class="form-select rounded-pill" onchange="this.form.submit()">
+                        <select name="program" class="form-select rounded-pill shadow-none" onchange="this.form.submit()">
                             <option value="">Semua Program</option>
                             <?php foreach ($masterPrograms as $mp): ?>
                                 <option value="<?= $mp['id'] ?>" <?= $filterProgram == $mp['id'] ? 'selected' : '' ?>>
@@ -185,11 +185,11 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 col-sm-6 col-lg-2">
                         <label class="form-label small fw-semibold text-muted mb-1">
-                            <i class="bi bi-door-open-fill text-primary me-1"></i> Filter Kelas
+                            <i class="bi bi-door-open-fill text-primary me-1"></i> Kelas
                         </label>
-                        <select name="kelas" class="form-select rounded-pill" onchange="this.form.submit()">
+                        <select name="kelas" class="form-select rounded-pill shadow-none" onchange="this.form.submit()">
                             <option value="">Semua Kelas</option>
                             <?php foreach ($kelasList as $kls): ?>
                                 <option value="<?= $kls['id'] ?>" <?= $filterKelas == $kls['id'] ? 'selected' : '' ?>>
@@ -199,24 +199,43 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold text-muted mb-1">
-                            <i class="bi bi-search text-primary me-1"></i> Cari Mapel atau Guru
+                            <i class="bi bi-person-fill text-primary me-1"></i> Guru Pengampu
                         </label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0 rounded-start-pill text-muted px-3"><i class="bi bi-search"></i></span>
-                            <input type="text" name="q" value="<?= esc($filterKeyword ?? '') ?>" class="form-control bg-light border-0 rounded-end-pill py-2" placeholder="Ketik nama mapel atau guru...">
-                        </div>
+                        <select name="guru" class="form-select rounded-pill shadow-none" onchange="this.form.submit()">
+                            <option value="">Semua Guru</option>
+                            <?php foreach ($guruList as $g): ?>
+                                <option value="<?= $g['id'] ?>" <?= $filterGuru == $g['id'] ? 'selected' : '' ?>>
+                                    <?= esc($g['nama']) ?><?= !empty($g['nip']) ? ' (NIP: '.esc($g['nip']).')' : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
 
-                    <div class="col-12 col-md-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-medium shadow-sm py-2">
-                            <i class="bi bi-funnel-fill me-1"></i> Filter
-                        </button>
-                        <?php if (!empty($filterProgram) || !empty($filterKelas) || !empty($filterKeyword)): ?>
-                            <a href="<?= base_url('pengawas/presensi_mengajar') ?>" class="btn btn-light rounded-pill py-2 px-3 border" title="Reset Filter">
-                                <i class="bi bi-x-lg"></i>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label class="form-label small fw-semibold text-muted mb-1">
+                            <i class="bi bi-journal-bookmark-fill text-primary me-1"></i> Mata Pelajaran
+                        </label>
+                        <select name="mapel" class="form-select rounded-pill shadow-none" onchange="this.form.submit()">
+                            <option value="">Semua Mapel</option>
+                            <?php foreach ($mapelList as $mpl): ?>
+                                <option value="<?= $mpl['id'] ?>" <?= $filterMapel == $mpl['id'] ? 'selected' : '' ?>>
+                                    <?= esc($mpl['nama_mapel']) ?><?= !empty($mpl['kode_mapel']) ? ' ['.esc($mpl['kode_mapel']).']' : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-lg-1 d-flex gap-1">
+                        <?php if (!empty($filterProgram) || !empty($filterKelas) || !empty($filterGuru) || !empty($filterMapel)): ?>
+                            <a href="<?= base_url('pengawas/presensi_mengajar') ?>" class="btn btn-light rounded-pill w-100 py-2 border text-danger fw-semibold" title="Reset Filter">
+                                <i class="bi bi-arrow-counterclockwise"></i>
                             </a>
+                        <?php else: ?>
+                            <button type="submit" class="btn btn-light rounded-pill w-100 py-2 border text-muted" title="Terapkan Filter">
+                                <i class="bi bi-funnel"></i>
+                            </button>
                         <?php endif; ?>
                     </div>
                 </form>
@@ -265,14 +284,15 @@
                                         <th class="py-3 text-muted small fw-semibold">MATA PELAJARAN</th>
                                         <th class="py-3 text-muted small fw-semibold">GURU PENGAMPU</th>
                                         <th class="py-3 text-muted small fw-semibold">KELAS</th>
-                                        <th class="text-center py-3 text-muted small fw-semibold">JUMLAH ABSEN</th>
+                                        <th class="py-3 text-muted small fw-semibold">HARI & WAKTU</th>
+                                        <th class="text-center py-3 text-muted small fw-semibold">STATUS ABSEN</th>
                                         <th class="pe-4 py-3 text-end text-muted small fw-semibold">TERAKHIR MENGABSEN</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (empty($grp['items'])): ?>
                                         <tr>
-                                            <td colspan="6" class="text-center py-4 text-muted">
+                                            <td colspan="7" class="text-center py-4 text-muted">
                                                 <i class="bi bi-inbox fs-2 d-block mb-1 text-muted opacity-50"></i>
                                                 <span class="small">Belum ada data jadwal atau presensi untuk Program <?= esc($grp['nama_program']) ?>.</span>
                                             </td>
@@ -282,26 +302,65 @@
                                         <tr>
                                             <td class="ps-4 text-muted fw-medium"><?= $no++ ?></td>
                                             <td>
-                                                <div class="fw-bold text-dark fs-6"><?= esc($dp['nama_mapel']) ?></div>
-                                                <?php if (!empty($dp['kode_mapel'])): ?>
-                                                    <small class="text-muted">Kode: <?= esc($dp['kode_mapel']) ?></small>
+                                                <?php if (count($dp['mapel_list']) > 1): ?>
+                                                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                                                        <?php foreach ($dp['mapel_list'] as $m): ?>
+                                                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-2 py-1 fw-semibold">
+                                                                <i class="bi bi-journal-text me-1"></i><?= esc($m['nama']) ?>
+                                                            </span>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                <?php elseif (!empty($dp['mapel_list'])): ?>
+                                                    <div class="fw-bold text-dark fs-6"><?= esc($dp['mapel_list'][0]['nama']) ?></div>
+                                                    <?php if (!empty($dp['mapel_list'][0]['kode'])): ?>
+                                                        <small class="text-muted">Kode: <?= esc($dp['mapel_list'][0]['kode']) ?></small>
+                                                    <?php endif; ?>
+                                                <?php else: ?>
+                                                    <span class="text-muted">-</span>
                                                 <?php endif; ?>
                                             </td>
                                             <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar-circle rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 36px; height: 36px; font-size: 0.85rem;">
-                                                        <?= strtoupper(substr($dp['nama_guru'], 0, 1)) ?>
+                                                <?php if (count($dp['guru_list']) > 1): ?>
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <?php foreach ($dp['guru_list'] as $g): ?>
+                                                            <div class="d-flex align-items-center">
+                                                                <span class="badge bg-info bg-opacity-10 text-info rounded-circle me-1" style="width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem;">
+                                                                    <i class="bi bi-person-fill"></i>
+                                                                </span>
+                                                                <span class="fw-semibold text-dark small me-1"><?= esc($g['nama']) ?></span>
+                                                                <?php if (!empty($g['nip'])): ?>
+                                                                    <small class="text-muted">(<?= esc($g['nip']) ?>)</small>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                        <?php endforeach; ?>
                                                     </div>
-                                                    <div>
-                                                        <div class="fw-semibold text-dark"><?= esc($dp['nama_guru']) ?></div>
-                                                        <small class="text-muted">NIP: <?= esc($dp['nip'] ?? '-') ?></small>
+                                                <?php elseif (!empty($dp['guru_list'])): ?>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-circle rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                                                            <?= strtoupper(substr($dp['guru_list'][0]['nama'], 0, 1)) ?>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-semibold text-dark"><?= esc($dp['guru_list'][0]['nama']) ?></div>
+                                                            <small class="text-muted">NIP: <?= esc($dp['guru_list'][0]['nip'] ?: '-') ?></small>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                <?php else: ?>
+                                                    <span class="text-muted">-</span>
+                                                <?php endif; ?>
                                             </td>
                                             <td>
                                                 <span class="badge bg-light text-dark rounded-pill px-3 py-2 border fw-semibold">
-                                                    <?= esc($dp['nama_kelas']) ?>
+                                                    <?= esc($dp['list_kelas'] ?: '-') ?>
                                                 </span>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark small"><?= esc($dp['hari']) ?></div>
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-clock me-1"></i><?= substr($dp['jam_mulai'], 0, 5) ?> - <?= substr($dp['jam_selesai'], 0, 5) ?>
+                                                    <?php if (!empty($dp['sesi_waktu'])): ?>
+                                                        <span class="badge bg-light text-secondary border ms-1"><?= esc($dp['sesi_waktu']) ?></span>
+                                                    <?php endif; ?>
+                                                </div>
                                             </td>
                                             <td class="text-center">
                                                 <?php if ($dp['total_absen'] > 0): ?>

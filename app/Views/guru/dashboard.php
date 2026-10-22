@@ -137,7 +137,7 @@
             </div>
             <div class="card-body p-3 p-md-4">
                 <div class="row g-2 g-md-3">
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-4 col-lg-2">
                         <a href="<?= base_url('guru/absensi') ?>" class="quick-action-card shadow-sm">
                             <div class="quick-action-icon bg-primary bg-opacity-10 text-primary">
                                 <i class="bi bi-person-check-fill"></i>
@@ -148,7 +148,18 @@
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="<?= base_url('guru/absensi/rekap') ?>" class="quick-action-card shadow-sm">
+                            <div class="quick-action-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-journal-check"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-dark">Rekap Absen</div>
+                                <span class="text-muted" style="font-size: 0.75rem;">Rekap santri</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
                         <a href="<?= base_url('guru/nilai') ?>" class="quick-action-card shadow-sm">
                             <div class="quick-action-icon bg-success bg-opacity-10 text-success">
                                 <i class="bi bi-pencil-square"></i>
@@ -159,7 +170,7 @@
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-4 col-lg-2">
                         <a href="<?= base_url('guru/materi') ?>" class="quick-action-card shadow-sm">
                             <div class="quick-action-icon bg-warning bg-opacity-10 text-warning">
                                 <i class="bi bi-book-half"></i>
@@ -170,7 +181,7 @@
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-4 col-lg-2">
                         <a href="<?= base_url('guru/tugas') ?>" class="quick-action-card shadow-sm">
                             <div class="quick-action-icon bg-danger bg-opacity-10 text-danger">
                                 <i class="bi bi-clipboard-check"></i>
@@ -178,6 +189,17 @@
                             <div>
                                 <div class="fw-bold small text-dark">Tugas Siswa</div>
                                 <span class="text-muted" style="font-size: 0.75rem;">Penugasan</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="<?= base_url('guru/ujian') ?>" class="quick-action-card shadow-sm">
+                            <div class="quick-action-icon bg-secondary bg-opacity-10 text-secondary">
+                                <i class="bi bi-card-checklist"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-dark">Ujian Online</div>
+                                <span class="text-muted" style="font-size: 0.75rem;">CBT Ujian</span>
                             </div>
                         </a>
                     </div>

@@ -18,12 +18,13 @@ class Kehadiran extends \App\Controllers\Siswa {
             $id_kelas = $siswa['id_kelas'] ?? 0;
             
             $jadwal = $db->query("
-                SELECT j.id as id_jadwal, m.nama_mapel, g.nama as nama_guru
+                SELECT j.id as id_jadwal, m.id as id_mapel, m.nama_mapel,
+                       COALESCE((SELECT GROUP_CONCAT(g2.nama SEPARATOR ' & ') FROM tb_guru g2 WHERE FIND_IN_SET(g2.id, j.id_guru) OR j.id_guru = g2.id), 'Belum Ditentukan') as nama_guru
                 FROM tb_jadwal_mengajar j
-                JOIN tb_mata_pelajaran m ON j.id_mapel = m.id
-                JOIN tb_guru g ON j.id_guru = g.id
-                WHERE FIND_IN_SET(?, j.id_kelas) AND j.id_tahun_ajaran = ?
-            ", [$id_kelas, $tahun_aktif['id']])->getResultArray();
+                JOIN tb_mata_pelajaran m ON (FIND_IN_SET(m.id, j.id_mapel) OR j.id_mapel = m.id)
+                WHERE (FIND_IN_SET(?, j.id_kelas) OR j.id_kelas = ?) AND j.id_tahun_ajaran = ?
+                ORDER BY m.nama_mapel ASC
+            ", [$id_kelas, $id_kelas, $tahun_aktif['id']])->getResultArray();
             
             foreach ($jadwal as $j) {
                 // Hitung Hadir, Izin, Sakit, Alpa, Bolos

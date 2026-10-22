@@ -14,10 +14,13 @@
             <h3 class="m-0"><i class="bi bi-person-lines-fill me-2"></i> Absensi Kelas</h3>
             <p>Kelola dan catat kehadiran siswa pada mata pelajaran yang Anda ampu.</p>
         </div>
-        <div>
-            <form action="" method="get" class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form action="" method="get" class="d-flex align-items-center">
                 <input type="date" name="tanggal" class="form-control rounded-pill shadow-sm border-0 text-primary fw-semibold" value="<?= esc($tanggal) ?>" onchange="this.form.submit()">
             </form>
+            <a href="<?= base_url('guru/absensi/rekap') ?>" class="btn btn-outline-primary bg-white rounded-pill shadow-sm px-3 py-1 py-md-2 btn-sm fw-semibold">
+                <i class="bi bi-bar-chart-line me-1"></i> Rekap Kehadiran
+            </a>
         </div>
     </div>
 
