@@ -24,7 +24,7 @@
                     ?>
                     <tr>
                         <td><?= date('d M Y', strtotime($a['tanggal'])) ?></td>
-                        <td><?= esc($a['nama_mata_pelajaran']) ?></td>
+                        <td><?= esc($a['nama_mata_pelajaran'] ?? $a['nama_mapel'] ?? '-') ?></td>
                         <td><span class="badge <?= $badge ?> rounded-pill px-3"><?= ucfirst($a['status']) ?></span></td>
                         <td><?= esc($a['catatan']) ?: '-' ?></td>
                         <?php if(!isset($is_siswa_panel) || !$is_siswa_panel): ?>

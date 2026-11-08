@@ -16,6 +16,8 @@ class SiswaModel extends Model
         'gambar',
         'password',
         'jenis_kelamin',
+        'alamat',
+        'tanggal_lahir',
         'id_program',
     ];
 

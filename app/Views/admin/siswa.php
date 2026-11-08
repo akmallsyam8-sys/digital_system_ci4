@@ -91,7 +91,10 @@
                                         <img v-if="s.gambar" :src="'<?= base_url('uploads/siswa') ?>/' + s.gambar" 
                                              class="rounded-circle me-3 shadow-sm" style="width:40px; height:40px; object-fit:cover;">
                                         <i v-else class="bi bi-person-circle text-muted me-3" style="font-size: 40px;"></i>
-                                        {{ s.nama }}
+                                        <div>
+                                            <div>{{ s.nama }}</div>
+                                            <div v-if="s.alamat" class="text-muted small fw-normal"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ s.alamat }}</div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td><span class="badge bg-light text-dark border px-2 py-1">{{ s.nis }}</span></td>
@@ -185,6 +188,21 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-floating">
+                                    <input type="text" list="listKota" v-model="form.alamat" class="form-control rounded-3" id="siswaAlamat" placeholder="Alamat / Kota">
+                                    <label for="siswaAlamat">Alamat / Asal Kota (Opsional)</label>
+                                    <datalist id="listKota">
+                                        <option v-for="k in daftarKota" :key="k" :value="k">{{ k }}</option>
+                                    </datalist>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" v-model="form.tanggal_lahir" class="form-control rounded-3" id="siswaTanggalLahir" placeholder="Tanggal Lahir">
+                                    <label for="siswaTanggalLahir">Tanggal Lahir (Opsional)</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
                                     <input type="text" v-model="form.uid_kartu" class="form-control rounded-3" id="siswaUid" placeholder="UID Kartu">
                                     <label for="siswaUid">UID Kartu (RFID)</label>
                                 </div>
@@ -227,6 +245,8 @@
                                     <tr><td class="fw-bold text-primary">E</td><td>UID Kartu <span class="text-muted">(Opsional)</span></td></tr>
                                     <tr><td class="fw-bold text-primary">F</td><td>Jenis Kelamin <span class="text-muted">(L/P)</span></td></tr>
                                     <tr><td class="fw-bold text-primary">G</td><td>Program <span class="text-muted">(Sesuai Nama Program di Master)</span></td></tr>
+                                    <tr><td class="fw-bold text-primary">H</td><td>Alamat / Kota <span class="text-muted">(Opsional, Contoh: Bogor)</span></td></tr>
+                                    <tr><td class="fw-bold text-primary">I</td><td>Tanggal Lahir <span class="text-muted">(Opsional, Format: YYYY-MM-DD)</span></td></tr>
                                 </tbody>
                             </table>
                             <hr class="border-info opacity-25">
@@ -255,6 +275,7 @@
 
 </div>
 
+<script src="<?= base_url('js/daftar_kota.js') ?>"></script>
 <script src="<?= base_url('js/vue.global.prod.js') ?>"></script>
 <script>
 const { createApp } = Vue;
@@ -276,12 +297,15 @@ createApp({
                 id_kelas: '',
                 uid_kartu: '',
                 jenis_kelamin: 'L',
+                alamat: '',
+                tanggal_lahir: '',
                 id_program: ''
             },
             alert: {
                 message: '',
                 type: 'alert-info'
             },
+            daftarKota: typeof DAFTAR_KOTA_INDONESIA !== 'undefined' ? DAFTAR_KOTA_INDONESIA : [],
             debounceTimer: null,
             importing: false,
             allKelas: <?= json_encode($kelas) ?>,
@@ -342,7 +366,7 @@ createApp({
             });
         },
         openAdd() {
-            this.form = { id: '', nis: '', nama: '', password: '', id_kelas: '', uid_kartu: '', jenis_kelamin: 'L', id_program: '' };
+            this.form = { id: '', nis: '', nama: '', password: '', id_kelas: '', uid_kartu: '', jenis_kelamin: 'L', alamat: '', tanggal_lahir: '', id_program: '' };
             if(this.$refs.fotoInput) this.$refs.fotoInput.value = '';
             this.showModal();
         },
@@ -355,6 +379,8 @@ createApp({
                 id_kelas: s.id_kelas || '',
                 uid_kartu: s.uid_kartu || '',
                 jenis_kelamin: s.jenis_kelamin || 'L',
+                alamat: s.alamat || '',
+                tanggal_lahir: s.tanggal_lahir || '',
                 id_program: s.id_program || ''
             };
             if(this.$refs.fotoInput) this.$refs.fotoInput.value = '';
@@ -369,6 +395,8 @@ createApp({
             form.append('id_kelas', this.form.id_kelas || '');
             form.append('uid_kartu', this.form.uid_kartu || '');
             form.append('jenis_kelamin', this.form.jenis_kelamin || 'L');
+            form.append('alamat', this.form.alamat || '');
+            form.append('tanggal_lahir', this.form.tanggal_lahir || '');
             form.append('id_program', this.form.id_program || '');
 
             const fileInput = this.$refs.fotoInput;

@@ -166,3 +166,316 @@ body {
         font-size: 0.82rem !important;
     }
 }
+
+/* ==============================================================
+   MODUL NIHAI MODERN DESIGN SYSTEM
+   ============================================================== */
+
+/* Nihai Header Glass Elements */
+.btn-header-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 0.825rem;
+    padding: 0.42rem 1rem;
+    border-radius: 50px;
+    text-decoration: none !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    line-height: 1.2;
+}
+.btn-header-back:hover {
+    background: rgba(255, 255, 255, 0.32);
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateX(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.badge-header-glass {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 0.825rem;
+    padding: 0.42rem 1rem;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    line-height: 1.2;
+}
+.header-select-agenda {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 4px 6px 4px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.header-select-agenda span,
+.header-select-agenda .agenda-label {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.header-select-agenda select.form-select,
+.header-select-agenda select {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    border-radius: 50px !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+    font-size: 0.825rem !important;
+    padding: 0.38rem 2.2rem 0.38rem 0.9rem !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    max-width: 280px;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+}
+.header-select-agenda select.form-select:hover,
+.header-select-agenda select.form-select:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+    outline: none !important;
+}
+.btn-header-light {
+    background: #ffffff;
+    color: #2563eb !important;
+    border: none;
+    font-weight: 600;
+    border-radius: 50px;
+    padding: 0.55rem 1.35rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+.btn-header-light:hover {
+    background: #f8fafc;
+    color: #1d4ed8 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+.btn-header-excel {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff !important;
+    border: none;
+    font-weight: 600;
+    border-radius: 50px;
+    padding: 0.55rem 1.35rem;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    transition: all 0.2s ease;
+}
+.btn-header-excel:hover {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+/* Nihai Segmented Nav Tabs */
+.nihai-tabs-container {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.04);
+    margin-bottom: 1.5rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.nihai-tab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 14px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nihai-tab-link:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+.nihai-tab-link.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+.nihai-tab-badge {
+    border-radius: 50px;
+    padding: 2px 8px;
+    font-size: 0.725rem;
+    font-weight: 700;
+}
+.nihai-tab-link.active .nihai-tab-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+.nihai-tab-link:not(.active) .nihai-tab-badge {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* Nihai Modern Table Action Buttons */
+.btn-action-edit {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 5px 11px;
+    transition: all 0.2s ease;
+}
+.btn-action-edit:hover {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+}
+.btn-action-delete {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
+    border-radius: 10px;
+    padding: 5px 11px;
+    transition: all 0.2s ease;
+}
+.btn-action-delete:hover {
+    background: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+}
+.btn-action-print {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #dcfce7;
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+}
+.btn-action-print:hover {
+    background: #16a34a;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+}
+.btn-action-print-indo {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+}
+.btn-action-print-indo:hover {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+}
+.btn-action-skl {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+}
+.btn-action-skl:hover {
+    background: #d97706;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+}
+.btn-action-word {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+}
+.btn-action-word:hover {
+    background: #1e40af;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(30, 64, 175, 0.25);
+}
+
+/* Nihai Modern Arabic Calligraphy Pill */
+.badge-arabic-pill {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+    font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+    font-size: 1rem;
+    padding: 2px 10px;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Nihai Stat Cards & Matrix Table */
+.stat-card-modern {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #f1f5f9;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: all 0.25s ease;
+}
+.stat-card-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+.table-header-matrix-group {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    letter-spacing: 0.3px;
+    font-weight: 700;
+    border: none !important;
+    padding: 10px 14px !important;
+}
+.table-modern thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 12px 14px;
+}
+.table-modern tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+}

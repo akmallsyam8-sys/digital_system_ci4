@@ -139,15 +139,15 @@ class Kedisiplinan extends \App\Controllers\Siswa
         });
                              
         // Riwayat Kehadiran Pelajaran
-        $absensi_pelajaran = $db->table('tb_absensi_pelajaran')
-                                ->select('tb_absensi_pelajaran.*, tb_mata_pelajaran.nama_mapel, tb_guru.nama as nama_guru')
-                                ->join('tb_jadwal_mengajar', 'tb_jadwal_mengajar.id = tb_absensi_pelajaran.id_jadwal')
-                                ->join('tb_mata_pelajaran', 'tb_mata_pelajaran.id = tb_jadwal_mengajar.id_mapel')
-                                ->join('tb_guru', 'tb_guru.id = tb_jadwal_mengajar.id_guru')
-                                ->where('tb_absensi_pelajaran.id_siswa', $id)
-                                ->where('tb_absensi_pelajaran.id_tahun_ajaran', $id_tahun_ajaran)
-                                ->orderBy('tb_absensi_pelajaran.tanggal', 'DESC')
-                                ->get()->getResultArray();
+        $absensi_pelajaran = $db->query("
+            SELECT ap.*, 
+                   COALESCE((SELECT GROUP_CONCAT(m.nama_mapel SEPARATOR ' & ') FROM tb_mata_pelajaran m WHERE FIND_IN_SET(m.id, jm.id_mapel) OR jm.id_mapel = m.id), 'Mata Pelajaran') as nama_mata_pelajaran,
+                   COALESCE((SELECT GROUP_CONCAT(g.nama SEPARATOR ' & ') FROM tb_guru g WHERE FIND_IN_SET(g.id, jm.id_guru) OR jm.id_guru = g.id), 'Guru') as nama_guru
+            FROM tb_absensi_pelajaran ap
+            JOIN tb_jadwal_mengajar jm ON jm.id = ap.id_jadwal
+            WHERE ap.id_siswa = ? AND ap.id_tahun_ajaran = ?
+            ORDER BY ap.tanggal DESC
+        ", [$id, $id_tahun_ajaran])->getResultArray();
                                 
         // Riwayat Poin Per Tahun Ajaran
         $riwayat_poin = [];

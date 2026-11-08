@@ -1,305 +1,346 @@
-# DOKUMEN PERENCANAAN & ARSITEKTUR SISTEM
+# DOKUMEN PANDUAN DEPLOYMENT & ARSITEKTUR SISTEM
 ## Modul Baru: Imtihan Nihai (Ujian Akhir Kelulusan Santri)
 
 **Nama File Dokumentasi:** `nihai.md`  
-**Tanggal:** 23 Oktober 2026  
-**Status:** Draf Arsitektur & Spesifikasi Lengkap  
-**Penulis:** Tim Pengembang & Antigravity AI  
+**Aplikasi:** Digital System CI4 (SIAKAD Pesantren)  
+**Tanggal Pembaruan:** 23 Oktober 2026  
+**Status:** 🚀 UPDATE BARU: Halaman Pengaturan Dokumen Nihai Terpusat & Template Cetak SKL A4 Resmi  
 
 ---
 
-## 1. Latar Belakang & Karakteristik Khusus Modul Nihai
-
-### 1.1. Filosofi & Perbedaan dengan KBM Reguler
-Modul **Nihai** dirancang khusus untuk mengakomodasi **Imtihan Nihai (Ujian Akhir Kelulusan Pondok Pesantren)** yang diselenggarakan pada rentang waktu khusus (umumnya 5 bulan terakhir masa pendidikan santri tingkat akhir).
-
-Karakteristik utama:
-1. **Terpisah Total dari Jadwal Rutin KBM:**
-   * Tidak terikat pada hari (Senin–Minggu), jam pelajaran, atau ruang kelas reguler.
-   * Ujian Nihai merupakan rangkaian pengujian mandiri di luar rapor semesteran.
-2. **Peserta Bebas Rombel (Non-Kelas Tunggal):**
-   * Santri peserta tidak dipatok pada 1 kelas yang ada sekarang.
-   * Admin menentukan santri peserta berdasarkan jenjang/program kelulusan (bisa gabungan beberapa kelas/kelompok santri akhir).
-3. **Fleksibel & Dinamis per Program:**
-   * Setiap program (misal: Aliyah, Tsanawi, Tahfidz) memiliki paket ujian Nihai yang berbeda.
-   * Terdiri dari **10 hingga 20 jenis ujian khusus** yang tiap tahunnya bisa bertambah, berkurang, atau berganti materi (misal: *Fathul Qorib, Amaliyah Tadris, Khutbah/Khitobah, Tahfidz, Fathul Mu'in, Bahasa Arab/Inggris*).
-4. **Kriteria Penilaian & Bobot Fleksibel per Guru Penguji:**
-   * Tiap jenis ujian diuji oleh 1 guru penguji yang ditugaskan.
-   * Guru penguji memiliki wewenang untuk mengatur **Kriteria/Aspek Penilaian** beserta bobotnya masing-masing (misal: Ceramah = Kelancaran 40%, Tata Bahasa 30%, Penampilan 30%).
-5. **Penentuan Kelulusan Berbasis Total Poin Dinamis:**
-   * Kelulusan santri dihitung dari **Akumulasi Total Poin** seluruh mata ujian.
-   * Standar total poin kelulusan dan rentang predikat disetel fleksibel di database oleh Pimpinan Pondok.
-   * Santri yang tidak hadir / tidak mengikuti ujian otomatis mendapatkan nilai **0** pada ujian tersebut dan berimbas langsung pada total poin kelulusan.
-6. **Fokus Cetak: Transkrip Nilai / Syahadah (Halaman Belakang):**
-   * Desain fokus pada cetak resmi **Transkrip Nilai Nihai (Kasyful Darajat)** dalam 2 versi (Bilingual: Versi Bahasa Arab & Versi Bahasa Indonesia).
-   * Piagam/ijazah depan didesain terpisah di percetakan, di mana tim percetakan tinggal mengambil rekap data peserta, total nilai, dan predikat dari sistem ini.
-7. **Aktivasi On-Demand per Semester Aktif:**
-   * Di sistem ada semester Ganjil dan Genap. Jika pada semester aktif admin membuat agenda Ujian Nihai, maka modul aktif. Jika belum dibuat, modul berstatus *Belum Ada Agenda Ujian Nihai*.
+## DAFTAR ISI
+1. [Panduan Langkah-Langkah Deployment ke Server Hosting](#1-panduan-langkah-langkah-deployment-ke-server-hosting)
+2. [Daftar File: Upload Baru & Upload Ulang (Update SKL & Pengaturan)](#2-daftar-file-upload-baru--upload-ulang-update-skl--pengaturan)
+3. [Skema Database, Relasi Antar-Tabel & Query SQL (Termasuk ALTER TABLE)](#3-skema-database-relasi-antar-tabel--query-sql-termasuk-alter-table)
+4. [Filosofi & Karakteristik Khusus Modul Nihai](#4-filosofi--karakteristik-khusus-modul-nihai)
+5. [Alur Kerja Sistem Berdasarkan Peran Pengguna (Role Workflow)](#5-alur-kerja-sistem-berdasarkan-peran-pengguna-role-workflow)
+6. [Fitur Export Excel & Cetak Transkrip / Rekapitulasi](#6-fitur-export-excel--cetak-transkrip--rekapitulasi)
+7. [Fitur Surat Keterangan Kelulusan (SKL) Resmi A4 & Pengaturan Dokumen Terpusat](#7-fitur-surat-keterangan-kelulusan-skl-resmi-a4--pengaturan-dokumen-terpusat)
 
 ---
 
-## 2. Struktur Database & Skema Relasi Antar-Tabel
+## 1. Panduan Langkah-Langkah Deployment ke Server Hosting
+
+### Langkah 1: Eksekusi Query Database Pembaruan di phpMyAdmin Hosting
+Jalankan query pembuatan tabel pengaturan dokumen terpusat (`tb_nihai_pengaturan`):
+```sql
+CREATE TABLE IF NOT EXISTS `tb_nihai_pengaturan` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `kop_image` VARCHAR(255) NULL,
+    `satuan_pendidikan` VARCHAR(255) DEFAULT 'Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah',
+    `nama_pimpinan` VARCHAR(255) DEFAULT 'Pimpinan Pondok Pesantren',
+    `jabatan_pimpinan` VARCHAR(150) DEFAULT 'Pengasuh Pondok Pesantren',
+    `nip_pimpinan` VARCHAR(100) NULL,
+    `tempat_titimangsa` VARCHAR(100) DEFAULT 'Bogor',
+    `tgl_mulai_ujian` DATE NULL,
+    `tgl_selesai_ujian` DATE NULL,
+    `teks_pembuka_skl` TEXT NULL,
+    `teks_penutup_skl` TEXT NULL,
+    `updated_at` DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `tb_nihai_pengaturan` (`id`, `satuan_pendidikan`, `nama_pimpinan`, `jabatan_pimpinan`, `tempat_titimangsa`, `teks_pembuka_skl`, `teks_penutup_skl`, `updated_at`)
+VALUES (1, 'Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah', 'K.H. Pimpinan Pondok Pesantren', 'Pengasuh Pondok Pesantren', 'Bogor',
+'Yang bertanda tangan di bawah ini, Pengasuh / Pimpinan Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah Leuwiliang, Bogor, Jawa Barat, dengan ini menerangkan bahwa santri yang tersebut di bawah ini:',
+'Demikian Surat Keterangan Nilai Ujian Akhir ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.',
+NOW())
+ON DUPLICATE KEY UPDATE `updated_at` = VALUES(`updated_at`);
+```
+
+### Langkah 2: Upload File Baru ke Server Hosting
+Upload file berikut ke direktori hosting:
+1. `app/Views/admin/nihai/cetak_skl.php` -> View cetak Surat Keterangan Kelulusan A4 portrait.
+2. `app/Views/admin/nihai/pengaturan.php` -> View halaman Pengaturan Dokumen Nihai Terpusat.
+
+### Langkah 3: Replace (Timpa) File Modifikasi ke Server Hosting
+Upload dan timpa file-file berikut yang telah diperbarui fiturnya:
+1. `app/Controllers/Admin/Nihai.php` (Ditambahkan method `cetak_skl`, `pengaturan`, `save_pengaturan`)
+2. `app/Controllers/Siswa/Nihai.php` (Ditambahkan method `cetak_skl` untuk santri)
+3. `app/Config/Routes.php` (Rute SKL & Pengaturan dokumen)
+4. `app/Views/layout/sidebar.php` (Sub-menu Pengaturan Dokumen Nihai)
+5. `public/css/modern-style.css` (Styling `.btn-action-skl` warna emas/amber & tab navigasi)
+6. `app/Views/admin/nihai/rekap.php` (Tombol `[SKL]` pada matriks & tab pengaturan)
+7. `app/Views/admin/nihai/peserta.php` (Tombol `[SKL]` pada daftar santri & tab pengaturan)
+8. `app/Views/admin/nihai/ujian.php` (Tab pengaturan ke-5)
+9. `app/Views/admin/nihai/predikat.php` (Tab pengaturan ke-5)
+10. `app/Views/siswa/nihai/index.php` (Tombol cetak SKL di portal santri)
+
+### Langkah 4: Pembersihan Cache CodeIgniter 4
+Hapus isi folder `writable/cache/` di hosting agar rute dan views terbaru langsung aktif.
+
+---
+
+## 2. Daftar File: Upload Baru & Upload Ulang (Update SKL & Pengaturan)
+
+### 2.1. File Baru yang Wajib Di-upload
+
+| No | Lokasi & Nama File | Peran / Deskripsi | Status Hosting |
+|---|---|---|:---:|
+| 1 | `app/Views/admin/nihai/cetak_skl.php` | Template cetak Surat Keterangan Kelulusan (SKL) resmi ukuran A4 portrait lengkap kop, box predikat global, foto 3x4, titimangsa | ⏳ Siap Upload |
+| 2 | `app/Views/admin/nihai/pengaturan.php` | Halaman Pengaturan Dokumen Nihai Terpusat: kop surat, identitas lembaga, pejabat, teks SKL | ⏳ Siap Upload |
+| 3 | `nihai_tables.sql` | Master script SQL terbaru (sudah include 5 kolom dokumen) | ⏳ Siap Eksekusi / Cadangan |
+
+### 2.2. File Eksisting yang Perlu Di-upload Ulang (Replace)
+
+| No | Lokasi & Nama File | Perubahan yang Ditambahkan | Status Hosting |
+|---|---|---|:---:|
+| 1 | `app/Controllers/Admin/Nihai.php` | Method `cetak_skl()`, `pengaturan()`, `save_pengaturan()`, update `save_periode()` | ⏳ Siap Replace |
+| 2 | `app/Controllers/Siswa/Nihai.php` | Method `cetak_skl()` untuk akses cetak santri mandiri | ⏳ Siap Replace |
+| 3 | `app/Config/Routes.php` | Rute `admin/nihai/cetak_skl/(:num)`, `admin/nihai/pengaturan`, `siswa/nihai/cetak_skl/(:num)` | ⏳ Siap Replace |
+| 4 | `app/Views/layout/sidebar.php` | Penambahan sub-menu "Pengaturan Dokumen" di menu Master Nihai Admin & Pendidikan | ⏳ Siap Replace |
+| 5 | `public/css/modern-style.css` | Class `.btn-action-skl` (tombol aksen emas/amber elegan) | ⏳ Siap Replace |
+| 6 | `app/Views/admin/nihai/rekap.php` | Tab ke-5 "Pengaturan Dokumen & SKL" & tombol `[SKL]` pada kolom aksi matriks nilai | ⏳ Siap Replace |
+| 7 | `app/Views/admin/nihai/peserta.php` | Tab ke-5 "Pengaturan Dokumen & SKL" & tombol `[SKL]` pada daftar santri | ⏳ Siap Replace |
+| 8 | `app/Views/admin/nihai/ujian.php` | Navigasi tab ke-5 "Pengaturan Dokumen & SKL" | ⏳ Siap Replace |
+| 9 | `app/Views/admin/nihai/predikat.php` | Navigasi tab ke-5 "Pengaturan Dokumen & SKL" | ⏳ Siap Replace |
+| 10 | `app/Views/siswa/nihai/index.php` | Tombol `Cetak SKL Resmi` di dashboard santri | ⏳ Siap Replace |
+
+
+---
+
+## 3. Skema Database, Relasi Antar-Tabel & Query SQL
+
+### 3.1. Diagram Relasi Database (ERD)
 
 ```mermaid
 erDiagram
-    TB_TAHUN_AJARAN ||--o{ TB_NIHAI_PERIODE : "berjalan pada"
-    TB_PROGRAM ||--o{ TB_NIHAI_PERIODE : "diterapkan pada"
-    TB_NIHAI_PERIODE ||--o{ TB_NIHAI_PREDIKAT : "memiliki rentang predikat"
-    TB_NIHAI_PERIODE ||--o{ TB_NIHAI_UJIAN : "memiliki mata ujian"
-    TB_NIHAI_PERIODE ||--o{ TB_NIHAI_PESERTA : "memiliki daftar santri"
-    TB_GURU ||--o{ TB_NIHAI_UJIAN : "menguji mata ujian"
-    TB_NIHAI_UJIAN ||--o{ TB_NIHAI_KRITERIA : "dibagi menjadi aspek/bobot"
-    TB_SISWA ||--o| TB_NIHAI_PESERTA : "didaftarkan sebagai"
-    TB_NIHAI_PESERTA ||--o{ TB_NIHAI_NILAI : "memperoleh nilai aspek"
-    TB_NIHAI_KRITERIA ||--o{ TB_NIHAI_NILAI : "dinilai per kriteria"
-    TB_NIHAI_PESERTA ||--o{ TB_NIHAI_NILAI_UJIAN : "memiliki nilai akhir ujian"
-    TB_NIHAI_UJIAN ||--o{ TB_NIHAI_NILAI_UJIAN : "diakumulasi"
-    TB_NIHAI_PREDIKAT ||--o{ TB_NIHAI_PESERTA : "menentukan predikat akhir"
+    tb_tahun_ajaran ||--o{ tb_nihai_periode : "berjalan pada (id_tahun_ajaran)"
+    tb_program ||--o{ tb_nihai_periode : "diterapkan pada (id_program)"
+    
+    tb_nihai_periode ||--o{ tb_nihai_predikat : "memiliki rentang predikat (id_periode)"
+    tb_nihai_periode ||--o{ tb_nihai_ujian : "memiliki daftar mata ujian (id_periode)"
+    tb_nihai_periode ||--o{ tb_nihai_peserta : "memiliki santri peserta (id_periode)"
+    
+    tb_guru ||--o{ tb_nihai_ujian : "ditugaskan menguji (id_guru_penguji)"
+    tb_nihai_ujian ||--o{ tb_nihai_kriteria : "memiliki aspek kriteria (id_ujian)"
+    
+    tb_siswa ||--o{ tb_nihai_peserta : "didaftarkan sebagai (id_siswa)"
+    tb_nihai_predikat ||--o{ tb_nihai_peserta : "memperoleh predikat (id_predikat)"
+    
+    tb_nihai_peserta ||--o{ tb_nihai_nilai : "memperoleh nilai aspek (id_peserta)"
+    tb_nihai_kriteria ||--o{ tb_nihai_nilai : "dinilai per aspek (id_kriteria)"
+    tb_guru ||--o{ tb_nihai_nilai : "diinput oleh (diinput_oleh)"
+    
+    tb_nihai_peserta ||--o{ tb_nihai_nilai_ujian : "memiliki nilai akhir ujian (id_peserta)"
+    tb_nihai_ujian ||--o{ tb_nihai_nilai_ujian : "diakumulasi ke ujian (id_ujian)"
 ```
+
+### 3.2. Penjelasan Relasi Antar-Tabel
+
+1. **Relasi ke Tabel Eksisting (Non-Nihai):**
+   - `tb_nihai_periode.id_tahun_ajaran` berelasi ke `tb_tahun_ajaran.id` (Tahun ajaran aktif saat ujian diselenggarakan).
+   - `tb_nihai_periode.id_program` berelasi ke `tb_program.id` (Jenjang pendidikan, misal: Aliyah/Tsanawi).
+   - `tb_nihai_ujian.id_guru_penguji` berelasi ke `tb_guru.id` (Ustadz/Ustadzah yang ditugaskan menilai).
+   - `tb_nihai_peserta.id_siswa` berelasi ke `tb_siswa.id` (Data pokok santri tingkat akhir).
+   - `tb_nihai_nilai.diinput_oleh` berelasi ke `tb_guru.id` (Audit trail pencatat nilai).
+
+2. **Relasi Internal Modul Nihai:**
+   - Satu periode (`tb_nihai_periode`) memiliki banyak predikat kelulusan (`tb_nihai_predikat`), banyak mata ujian (`tb_nihai_ujian`), dan banyak peserta santri (`tb_nihai_peserta`).
+   - Satu mata ujian (`tb_nihai_ujian`) memiliki 1 hingga banyak sub-kriteria bobot (`tb_nihai_kriteria`).
+   - Satu peserta (`tb_nihai_peserta`) memiliki catatan rincian nilai (`tb_nihai_nilai`) dan nilai akhir per ujian (`tb_nihai_nilai_ujian`).
 
 ---
 
-### 2.1. Detail Spesifikasi Tabel Database
+### 3.3. Script SQL Pembuatan 7 Tabel Baru (`nihai_tables.sql`)
 
-#### 1. Tabel `tb_nihai_periode` (Master Periode / Agenda Nihai)
-Menyimpan paket ujian nihai yang dibuat pada semester aktif untuk program tertentu.
+Salin dan jalankan seluruh query SQL berikut di database server hosting Anda:
+
 ```sql
-CREATE TABLE tb_nihai_periode (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_tahun_ajaran INT NOT NULL,
-    id_program INT NOT NULL,
-    nama_periode VARCHAR(255) NOT NULL, -- Contoh: "Imtihan Nihai Aliyah Angkatan IX 2026/2027"
-    nama_periode_arab VARCHAR(255) NULL, -- Contoh: "الامتحان النهائي للمرحلة العالية"
-    tgl_mulai DATE NOT NULL,
-    tgl_selesai DATE NOT NULL, -- Batas akhir penginputan nilai
-    tgl_titimangsa DATE NOT NULL, -- Tanggal surat kelulusan / transkrip
-    tempat_titimangsa VARCHAR(100) DEFAULT 'Ciamis',
-    nama_pimpinan VARCHAR(255) NOT NULL, -- Nama Pimpinan Pondok Pesantren
-    nip_pimpinan VARCHAR(100) NULL,
-    format_nomor_syahadah VARCHAR(255) DEFAULT '{NO}/PONTREN-NI/NIHAI/{TAHUN}',
-    min_total_poin_lulus DECIMAL(8,2) NOT NULL DEFAULT 600.00, -- Syarat kelulusan total poin
-    status ENUM('Aktif', 'Selesai') DEFAULT 'Aktif',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_tahun_ajaran) REFERENCES tb_tahun_ajaran(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_program) REFERENCES tb_program(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- ==============================================================
+-- MODUL IMTIHAN NIHAI (UJIAN KELULUSAN SANTRI TINGKAT AKHIR)
+-- ==============================================================
 
-#### 2. Tabel `tb_nihai_predikat` (Master Rentang Predikat Kelulusan)
-Diatur dinamis oleh Pimpinan Pondok per periode/program.
-```sql
-CREATE TABLE tb_nihai_predikat (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_periode INT NOT NULL,
-    nama_predikat VARCHAR(100) NOT NULL, -- Contoh: Mumtaz, Jayyid Jiddan, Jayyid, Maqbul, Rasib
-    nama_predikat_arab VARCHAR(100) NOT NULL, -- ممتاز, جيد جدا, جيد, مقبول, راسب
-    min_poin DECIMAL(8,2) NOT NULL, -- Contoh: 900.00
-    max_poin DECIMAL(8,2) NOT NULL, -- Contoh: 1000.00
-    status_kelulusan ENUM('Lulus', 'Tidak Lulus') DEFAULT 'Lulus',
-    keterangan VARCHAR(255) NULL,
-    urutan INT DEFAULT 1,
-    FOREIGN KEY (id_periode) REFERENCES tb_nihai_periode(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- 1. TABEL AGENDA PERIODE NIHAI
+CREATE TABLE IF NOT EXISTS `tb_nihai_periode` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_tahun_ajaran` INT(11) NOT NULL,
+    `id_program` INT(11) NOT NULL,
+    `nama_periode` VARCHAR(255) NOT NULL,
+    `nama_periode_arab` VARCHAR(255) NULL,
+    `satuan_pendidikan` VARCHAR(255) DEFAULT 'Pondok Pesantren Salaf Modern',
+    `alamat_kop` TEXT NULL,
+    `tgl_mulai` DATE NULL,
+    `tgl_selesai` DATE NULL,
+    `tgl_titimangsa` DATE NULL,
+    `tempat_titimangsa` VARCHAR(100) DEFAULT 'Ciamis',
+    `nama_pimpinan` VARCHAR(255) DEFAULT 'Pimpinan Pondok Pesantren',
+    `jabatan_pimpinan` VARCHAR(150) DEFAULT 'Pimpinan Pondok Pesantren',
+    `nip_pimpinan` VARCHAR(100) NULL,
+    `format_nomor_syahadah` VARCHAR(255) DEFAULT '{NO}/PONTREN-NI/NIHAI/{TAHUN}',
+    `min_total_poin_lulus` DECIMAL(8,2) DEFAULT 600.00,
+    `teks_pembuka_skl` TEXT NULL,
+    `teks_penutup_skl` TEXT NULL,
+    `status` ENUM('Aktif', 'Selesai') DEFAULT 'Aktif',
+    `created_at` DATETIME NULL,
+    `updated_at` DATETIME NULL,
+    INDEX `idx_tahun_program` (`id_tahun_ajaran`, `id_program`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#### 3. Tabel `tb_nihai_ujian` (Daftar 10–20 Jenis Ujian Khusus)
-```sql
-CREATE TABLE tb_nihai_ujian (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_periode INT NOT NULL,
-    nama_ujian VARCHAR(255) NOT NULL, -- Contoh: "Fathul Qorib", "Khitobah / Ceramah"
-    nama_ujian_arab VARCHAR(255) NULL, -- Contoh: "فتح القريب المجيب", "الخطابة والوعظ"
-    id_guru_penguji INT NOT NULL, -- Ustadz penilai
-    batas_waktu DATE NULL, -- Batas waktu khusus ujian ini (jika diperpanjang admin)
-    kkm DECIMAL(5,2) DEFAULT 60.00,
-    urutan INT DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_periode) REFERENCES tb_nihai_periode(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_guru_penguji) REFERENCES tb_guru(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- 2. TABEL RENTANG PREDIKAT KELULUSAN
+CREATE TABLE IF NOT EXISTS `tb_nihai_predikat` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_periode` INT(11) UNSIGNED NOT NULL,
+    `nama_predikat` VARCHAR(100) NOT NULL,
+    `nama_predikat_arab` VARCHAR(100) NULL,
+    `min_poin` DECIMAL(8,2) DEFAULT 0.00,
+    `max_poin` DECIMAL(8,2) DEFAULT 0.00,
+    `status_kelulusan` ENUM('Lulus', 'Tidak Lulus') DEFAULT 'Lulus',
+    `keterangan` VARCHAR(255) NULL,
+    `urutan` INT(5) DEFAULT 1,
+    INDEX `idx_predikat_periode` (`id_periode`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#### 4. Tabel `tb_nihai_kriteria` (Aspek & Bobot Penilaian per Ujian)
-Diatur mandiri oleh Guru Penguji untuk ujian yang diampunya.
-```sql
-CREATE TABLE tb_nihai_kriteria (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_ujian INT NOT NULL,
-    nama_kriteria VARCHAR(255) NOT NULL, -- Contoh: "Kelancaran", "Makharijul Huruf", "Tata Bahasa"
-    nama_kriteria_arab VARCHAR(255) NULL,
-    bobot DECIMAL(5,2) NOT NULL DEFAULT 100.00, -- Persentase bobot (total harus 100%)
-    urutan INT DEFAULT 1,
-    FOREIGN KEY (id_ujian) REFERENCES tb_nihai_ujian(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- 3. TABEL DAFTAR 10-20 MATA UJIAN KHUSUS
+CREATE TABLE IF NOT EXISTS `tb_nihai_ujian` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_periode` INT(11) UNSIGNED NOT NULL,
+    `nama_ujian` VARCHAR(255) NOT NULL,
+    `nama_ujian_arab` VARCHAR(255) NULL,
+    `id_guru_penguji` INT(11) NOT NULL,
+    `batas_waktu` DATE NULL,
+    `kkm` DECIMAL(5,2) DEFAULT 60.00,
+    `urutan` INT(5) DEFAULT 1,
+    `created_at` DATETIME NULL,
+    INDEX `idx_ujian_periode` (`id_periode`),
+    INDEX `idx_guru_penguji` (`id_guru_penguji`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#### 5. Tabel `tb_nihai_peserta` (Santri yang Ditunjuk Ikut Nihai)
-```sql
-CREATE TABLE tb_nihai_peserta (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_periode INT NOT NULL,
-    id_siswa INT NOT NULL,
-    nomor_syahadah VARCHAR(100) NULL, -- Auto-generate sesuai template (misal: 001/PONTREN-NI/NIHAI/2026)
-    total_poin_akhir DECIMAL(8,2) DEFAULT 0.00,
-    rata_rata_akhir DECIMAL(5,2) DEFAULT 0.00,
-    id_predikat INT NULL,
-    status_kelulusan ENUM('Lulus', 'Tidak Lulus', 'Belum Lengkap') DEFAULT 'Belum Lengkap',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_periode) REFERENCES tb_nihai_periode(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_siswa) REFERENCES tb_siswa(id),
-    FOREIGN KEY (id_predikat) REFERENCES tb_nihai_predikat(id) ON DELETE SET NULL,
-    UNIQUE KEY unique_peserta_periode (id_periode, id_siswa)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- 4. TABEL SUB-KRITERIA BOBOT PENILAIAN PER UJIAN
+CREATE TABLE IF NOT EXISTS `tb_nihai_kriteria` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_ujian` INT(11) UNSIGNED NOT NULL,
+    `nama_kriteria` VARCHAR(255) NOT NULL,
+    `nama_kriteria_arab` VARCHAR(255) NULL,
+    `bobot` DECIMAL(5,2) DEFAULT 100.00,
+    `urutan` INT(5) DEFAULT 1,
+    INDEX `idx_kriteria_ujian` (`id_ujian`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#### 6. Tabel `tb_nihai_nilai` (Detail Nilai per Kriteria Aspek)
-```sql
-CREATE TABLE tb_nihai_nilai (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_peserta INT NOT NULL,
-    id_ujian INT NOT NULL,
-    id_kriteria INT NOT NULL,
-    nilai DECIMAL(5,2) NOT NULL DEFAULT 0.00, -- Skala 0 - 100
-    catatan VARCHAR(255) NULL,
-    diinput_oleh INT NOT NULL,
-    waktu_input DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_peserta) REFERENCES tb_nihai_peserta(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_ujian) REFERENCES tb_nihai_ujian(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_kriteria) REFERENCES tb_nihai_kriteria(id) ON DELETE CASCADE,
-    FOREIGN KEY (diinput_oleh) REFERENCES tb_guru(id),
-    UNIQUE KEY unique_nilai_kriteria (id_peserta, id_kriteria)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
+-- 5. TABEL SANTRI PESERTA NIHAI & SYAHADAH
+CREATE TABLE IF NOT EXISTS `tb_nihai_peserta` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_periode` INT(11) UNSIGNED NOT NULL,
+    `id_siswa` INT(11) NOT NULL,
+    `nomor_syahadah` VARCHAR(100) NULL,
+    `total_poin_akhir` DECIMAL(8,2) DEFAULT 0.00,
+    `rata_rata_akhir` DECIMAL(5,2) DEFAULT 0.00,
+    `id_predikat` INT(11) UNSIGNED NULL,
+    `status_kelulusan` ENUM('Lulus', 'Tidak Lulus', 'Belum Lengkap') DEFAULT 'Belum Lengkap',
+    `created_at` DATETIME NULL,
+    INDEX `idx_periode_siswa` (`id_periode`, `id_siswa`),
+    INDEX `idx_peserta_siswa` (`id_siswa`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#### 7. Tabel `tb_nihai_nilai_ujian` (Nilai Terkalkulasi per Ujian Santri)
-Tabel agregat / cache agar rekap dan cetak transkrip berjalan instan dan cepat.
-```sql
-CREATE TABLE tb_nihai_nilai_ujian (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_peserta INT NOT NULL,
-    id_ujian INT NOT NULL,
-    nilai_akhir_ujian DECIMAL(5,2) NOT NULL DEFAULT 0.00, -- Hasil penjumlahan (nilai kriteria * bobot / 100)
-    status_ujian ENUM('Sudah Ujian', 'Tidak Ikut') DEFAULT 'Sudah Ujian',
-    FOREIGN KEY (id_peserta) REFERENCES tb_nihai_peserta(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_ujian) REFERENCES tb_nihai_ujian(id) ON DELETE CASCADE,
-    UNIQUE KEY unique_peserta_ujian (id_peserta, id_ujian)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- 6. TABEL DETAIL NILAI SANTRI PER KRITERIA
+CREATE TABLE IF NOT EXISTS `tb_nihai_nilai` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_peserta` INT(11) UNSIGNED NOT NULL,
+    `id_ujian` INT(11) UNSIGNED NOT NULL,
+    `id_kriteria` INT(11) UNSIGNED NOT NULL,
+    `nilai` DECIMAL(5,2) DEFAULT 0.00,
+    `catatan` VARCHAR(255) NULL,
+    `diinput_oleh` INT(11) NOT NULL,
+    `waktu_input` DATETIME NULL,
+    `created_at` DATETIME NULL,
+    `updated_at` DATETIME NULL,
+    INDEX `idx_peserta_kriteria` (`id_peserta`, `id_kriteria`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. TABEL AGREGAT NILAI AKHIR PER MATA UJIAN
+CREATE TABLE IF NOT EXISTS `tb_nihai_nilai_ujian` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `id_peserta` INT(11) UNSIGNED NOT NULL,
+    `id_ujian` INT(11) UNSIGNED NOT NULL,
+    `nilai_akhir_ujian` DECIMAL(5,2) DEFAULT 0.00,
+    `status_ujian` ENUM('Sudah Ujian', 'Tidak Ikut') DEFAULT 'Sudah Ujian',
+    `catatan_penguji` VARCHAR(255) NULL,
+    `created_at` DATETIME NULL,
+    `updated_at` DATETIME NULL,
+    INDEX `idx_peserta_ujian` (`id_peserta`, `id_ujian`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 ---
 
-## 3. Alur Kerja Modul Nihai Berdasarkan Peran (Role Flow)
+## 4. Filosofi & Karakteristik Khusus Modul Nihai
 
-### 3.1. Peran Admin / Bagian Pendidikan
-1. **Membuat Periode Nihai Baru:**
-   * Memilih Program (misal: Aliyah).
-   * Memasukkan nama periode, rentang tanggal ujian, batas akhir input nilai, tanggal transkrip, nama Pimpinan Pondok, dan template nomor syahadah.
-   * Menetapkan standar minimal total poin kelulusan.
-2. **Mengatur Rentang Predikat Kelulusan:**
-   * Menentukan predikat kelulusan (Mumtaz, Jayyid Jiddan, Jayyid, Maqbul, Rasib) beserta batas poin minimal & maksimalnya.
-3. **Mendaftarkan 10–20 Jenis Ujian Khusus:**
-   * Menambahkan nama ujian (Indonesia & Arab).
-   * Memilih Guru Penguji yang ditugaskan untuk masing-masing ujian.
-4. **Plotting Peserta Nihai (Opsi B):**
-   * Filter santri berdasarkan program/jenjang akhir.
-   * Menampilkan daftar santri dengan checkbox.
-   * Klik tombol *"Tambahkan ke Peserta Nihai"*.
-   * Sistem otomatis men-generate **Nomor Syahadah/Ijazah** unik secara berurutan.
-5. **Manajemen Batas Waktu / Perpanjangan Ujian:**
-   * Admin memiliki wewenang untuk memperpanjang batas tanggal input pada 1–5 ujian tertentu yang terlambat tanpa membuka seluruh sistem.
-6. **Rekapitulasi Nilai & Cetak Transkrip:**
-   * Memantau matriks tabel kelulusan seluruh santri.
-   * Tombol Cetak Transkrip Nilai (Versi Bahasa Indonesia).
-   * Tombol Cetak Transkrip Nilai (Versi Bahasa Arab).
-   * Tombol Ekspor Rekapitulasi ke Excel (untuk keperluan pihak percetakan piagam depan).
+Modul **Imtihan Nihai** memiliki karakteristik spesifik yang membedakannya secara mutlak dari jadwal pelajaran reguler harian:
+1. **Mandiri & Terpisah Total dari KBM Harian:** Tidak terikat jadwal mingguan (Senin–Ahad) atau jam pelajaran.
+2. **Fleksibel Rombel (Non-Kelas Tunggal):** Santri tingkat akhir yang di-plot dapat berasal dari berbagai gabungan kelas akhir.
+3. **Sistem Kunci 1-Tombol Terpusat:** Admin cukup mengklik tombol status `Aktif (Buka)` atau `Selesai (Kunci)` pada tabel periode untuk membuka atau mengunci penginputan nilai guru penguji. Tidak memerlukan penyetelan batas jam/menit per ujian yang rumit.
+4. **Kalkulasi Akumulasi Total Poin Dinamis:** Kelulusan ditentukan dari perolehan total poin seluruh paket ujian (10–20 jenis ujian). Santri yang tidak ikut ujian otomatis memperoleh nilai 0.
 
 ---
 
-### 3.2. Peran Guru Penguji
-1. **Melihat Daftar Ujian yang Diampu:**
-   * Guru login dan membuka menu **Ujian Nihai**.
-   * Sistem hanya menampilkan jenis ujian yang ditugaskan kepada guru tersebut pada periode aktif.
-2. **Pengaturan Kriteria Penilaian & Bobot:**
-   * Guru dapat menambah kriteria penilaian (misal: Ujian Ceramah -> Kelancaran 40%, Tata Bahasa 30%, Sikap 30%).
-   * Sistem memvalidasi total bobot wajib 100%.
-   * *Jika ujian langsung 1 angka:* sistem menyediakan default 1 kriteria "Nilai Ujian" (100%).
-3. **Penginputan Nilai Santri:**
-   * Tampil tabel santri peserta Nihai.
-   * Terdapat kolom input nilai angka (skala 0–100) per kriteria.
-   * Nilai akhir terhitung otomatis secara real-time di layar.
-   * Santri yang tidak hadir / tidak mengikuti ujian dibiarkan 0 (sistem mencatat nilai 0).
-   * Klik tombol **Simpan Nilai Ujian**.
-   * Jika batas tanggal sudah terlewati dan tidak diperpanjang admin, form input terkunci otomatis (*read-only*).
+## 5. Alur Kerja Sistem Berdasarkan Peran Pengguna (Role Workflow)
+
+1. **Admin / Pendidikan (`admin/nihai`):**
+   - Menetapkan agenda periode ujian per program & tahun ajaran aktif.
+   - Mengatur daftar 10–20 mata ujian beserta guru penguji yang ditugaskan.
+   - Melakukan plotting peserta santri tingkat akhir dan mencetak nomor syahadah berurutan otomatis.
+   - Mengatur rentang predikat kelulusan (*Mumtaz, Jayyid Jiddan, Jayyid, Maqbul, Rasib*).
+   - Memantau matriks rekapitulasi nilai, export Excel, dan mencetak transkrip nilai syahadah.
+
+2. **Guru Penguji (`guru/nihai`):**
+   - Masuk ke portal guru dan memilih mata ujian yang ditugaskan.
+   - Mengatur kriteria aspek penilaian dan persentase bobot mandiri (total bobot valid 100%).
+   - Menginput nilai santri dengan auto-calculate live dan menyimpan nilai via tombol simpan atas/bawah.
+   - Form otomatis terkunci saat admin mengubah status agenda menjadi *Selesai*.
+
+3. **Pengawas (`pengawas/nihai`):**
+   - Memantau kepatuhan guru penguji dalam menginput nilai santri secara transparan.
+   - Melihat indikator ujian tuntas 100% vs ujian yang masih tertunda.
+
+4. **Santri (`siswa/nihai`):**
+   - Melihat rincian nilai ujian akhir yang telah diinput penguji.
+   - Memantau status kelulusan, total poin, predikat akhir, dan mencetak lembar transkrip syahadah.
 
 ---
 
-### 3.3. Peran Pengawas
-1. **Monitoring Progres Penilaian Ujian Nihai:**
-   * Membuka menu **Monitoring Nihai**.
-   * Menampilkan dashboard progres:
-     * Berapa persen ujian yang sudah selesai dinilai.
-     * Guru penguji mana saja yang sudah 100% setor nilai.
-     * Guru penguji mana saja yang masih tertunda/terlambat.
-   * Memantau rekapitulasi capaian total poin santri secara transparan.
+## 6. Fitur Export Excel & Cetak Transkrip / Rekapitulasi
+
+1. **Export Excel Matriks Nilai (`PhpOffice\PhpSpreadsheet`):**
+   - Didukung kalkulasi real-time sebelum generate file.
+   - Pembersihan output buffer (`ob_end_clean`) untuk mencegah file Excel rusak/korup saat diunduh.
+   - Format angka rapi (desimal `0.00`, total `#,##0.00`, NIS text dengan preservasi leading zero).
+   - Penataan warna status kelulusan (*Lulus: Hijau, Tidak Lulus: Merah, Proses: Kuning*).
+   - Tersedia di halaman [Rekap Nilai](file:///c:/xampp/htdocs/digital_system_ci4/app/Views/admin/nihai/rekap.php) dan [Agenda Periode](file:///c:/xampp/htdocs/digital_system_ci4/app/Views/admin/nihai/periode.php).
+
+2. **Cetak Lembar Rekap Resmi Landscape (`admin/nihai/cetak_rekap`):**
+   - Format cetak landscape profesional dilengkapi Kop Dokumen resmi, matriks seluruh nilai mata ujian, ringkasan statistik kelulusan santri, serta titimangsa dan tanda tangan Pimpinan Pondok Pesantren.
+
+3. **Cetak Transkrip Syahadah (Halaman Belakang Ijazah):**
+   - **Versi Bahasa Arab (`cetak_transkrip_arab`):** Format RTL *Kasyful Darajat* lengkap dengan penamaan materi ujian aksara Arab, predikat Arab (*Mumtaz, Jayyid Jiddan*), dan titimangsa pimpinan.
+   - **Versi Bahasa Indonesia (`cetak_transkrip_id`):** Format resmi bahasa Indonesia untuk keperluan kedinasan atau instansi luar negeri/alumni.
 
 ---
 
-### 3.4. Peran Santri
-1. **Pemeriksaan Status Peserta:**
-   * Jika santri terdaftar sebagai peserta Nihai, menu **Ujian Nihai** muncul di portal santri.
-   * Jika tidak terdaftar, menu tidak muncul / menampilkan keterangan bahwa santri bukan peserta Nihai semester ini.
-2. **Melihat Nilai & Kelulusan:**
-   * Santri dapat melihat daftar ujian yang sudah dinilai beserta nilai perolehannya.
-   * Melihat total akumulasi poin, rata-rata, dan status predikat kelulusan (*Mumtaz, Jayyid Jiddan, dll.*).
+## 7. Fitur Surat Keterangan Kelulusan (SKL) Resmi A4 & Pengaturan Dokumen Terpusat (Global)
 
----
+### 7.1. Mengapa Pengaturan Dokumen Dibuat Terpusat & Global (1 Kali Setting)?
+1. **Bebas Ribet Setiap Buka Agenda Baru:** Admin tidak perlu menyetel ulang kop surat, nama pimpinan, dan redaksi surat setiap kali membuka agenda ujian baru (misal: beda tahun ajaran atau program Aliyah vs Tsanawiyah). Cukup atur **1 kali di halaman Pengaturan Dokumen**, dan berlaku untuk seluruh berkas SKL santri.
+2. **Kop Berbasis Gambar (PNG) untuk Presisi 100%:**
+   - Menyusun kaligrafi Arab, logo, dan alamat via HTML sering kali mengalami pergeseran margin atau ketidaksesuaian font di perangkat/printer yang berbeda.
+   - Dengan fitur **Unggah Kop PNG**, pondok cukup mengunggah 1 file gambar kop resmi (hasil desain Canva/Corel/Photoshop). Dokumen cetak dijamin presisi, rapi, tajam, dan tidak bergeser sama sekali.
+3. **Data Santri & Predikat Otomatis 100% Real-Time:**
+   - **Nama, NIS, Kelas, Program:** Langsung ditarik otomatis dari database santri (`tb_siswa`, `tb_kelas`, `tb_program`).
+   - **Predikat Kelulusan:** Dihitung otomatis dari akumulasi transkrip total poin santri (`tb_nihai_predikat`), bukan nilai per mapel.
+   - **Nomor Syahadah:** Diterbitkan otomatis dari tabel peserta ujian Nihai.
 
-## 4. Desain & Format Cetak Transkrip Nilai (Halaman Belakang Syahadah)
+### 7.2. Elemen Konfigurasi Halaman Pengaturan Dokumen Global
+Halaman [Pengaturan Dokumen](file:///c:/xampp/htdocs/digital_system_ci4/app/Views/admin/nihai/pengaturan.php) mencakup:
+- **Unggah Kop Gambar (PNG / JPG / WEBP):** Dilengkapi live preview kop saat ini, opsi hapus/ganti kop, dan fallback ke kop teks bawaan jika belum ada gambar.
+- **Identitas Satuan Pendidikan:** Nama resmi lembaga (misal: *Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah*).
+- **Pejabat Penandatangan:** Sebutan jabatan (e.g. *Pengasuh Pondok Pesantren* atau *Mudir Ma'had*), nama lengkap pimpinan, dan NIP/NIY resmi.
+- **Titimangsa:** Kota penerbitan surat (misal: *Bogor* atau *Ciamis*).
+- **Redaksi Teks SKL:** Kustomisasi paragraf pembuka dan penutup resmi.
 
-Sesuai kesepakatan, cetak dokumen difokuskan pada **Transkrip Nilai / Kasyful Darajat** (Halaman Belakang Syahadah) yang terdiri dari dua versi resmi:
+### 7.3. Karakteristik & Spesifikasi Cetak SKL A4 (`cetak_skl.php`)
+1. **Dimensi Standar Kertas:** Format **A4 Portrait** (210mm x 297mm) dengan double frame hias (`.outer-frame` 2.5px solid & `.inner-frame` 1px solid) yang pas 1 lembar utuh tanpa meluber ke halaman 2.
+2. **Kop Gambar PNG Responsif:** Menampilkan gambar kop resmi pondok pesantren selebar halaman (`width: 100%`).
+3. **Identitas Santri:** Menampilkan **Nama Lengkap**, **NIS**, **Kelas** murni (tanpa sebutan "kelas akhir"), **Program**, dan **Satuan Pendidikan**.
+4. **Predikat Kelulusan Global:** Kotak tengah besar menampilkan status **DINYATAKAN LULUS** dan predikat akumulasi poin akhir santri (*BAIK*, *ISTIMEWA*, dll.).
+5. **Legalisasi & Foto:** Kotak pas foto santri 3 x 4 cm di kiri bawah dan tanda tangan pejabat pengasuh di kanan bawah.
+6. **Aksesibilitas Tombol `[SKL]`:** Tersedia tombol emas/amber di Matriks Rekap Nilai Admin, Daftar Santri Peserta Admin, dan Dashboard Portal Santri.
 
-### 4.1. Versi Bahasa Arab (Kasyful Darajat - كشف الدرجات)
-* **Kop Surat:** Logo Pondok Pesantren, Nama Lembaga dalam Aksara Arab, Alamat Lengkap.
-* **Judul Dokumen:** `كشف درجات الامتحان النهائي` (Transkrip Nilai Ujian Akhir).
-* **Data Identitas Santri:**
-  * `رقم الشهادة` (Nomor Syahadah)
-  * `رقم القيد` (Nomor Induk / NIS)
-  * `اسم الطالب / الطالبة` (Nama Lengkap Santri)
-  * `مكان وتاريخ الميلاد` (Tempat & Tanggal Lahir)
-  * `اسم الوالد` (Nama Ayah/Wali)
-  * `البرنامج الدراسي` (Program Pendidikan)
-* **Tabel Nilai (RTL - Kanan ke Kiri):**
-  * Nomor (الرقم)
-  * Mata Ujian (المواد الاختيارية / الاختبارات)
-  * Nilai Angka (الدرجة بالأرقام)
-  * Nilai Huruf / Predikat (التقدير)
-* **Bagian Akumulasi Bawah:**
-  * Total Poin (مجموع الدرجات)
-  * Nilai Rata-rata (المعدل العام)
-  * Predikat Kelulusan Akhir (التقدير النهائي: ممتاز / جيد جدا / إلخ)
-* **Tanda Tangan Tunggal:**
-  * Titimangsa: `حرر بـ [Tempat]، في [Tanggal Hijriyah / Masehi]`
-  * Jabatan: `مدير المعهد الإسلامي` (Pimpinan Pondok Pesantren)
-  * Nama Terang & Cap Lembaga.
 
-### 4.2. Versi Bahasa Indonesia
-* Format identik dengan versi Arab, menggunakan terminologi resmi bahasa Indonesia untuk keperluan administratif kedinasan, alumni, atau instansi luar.
-
----
-
-## 5. Rencana Tahapan Implementasi (Roadmap)
-
-| Tahap | Fokus Pekerjaan | Komponen File Utama |
-|---|---|---|
-| **Tahap 1** | **Database Migration & Seeder** | Buat 7 tabel modul Nihai (`tb_nihai_*`) |
-| **Tahap 2** | **Panel Admin - Master Periode & Ujian** | `app/Controllers/Admin/Nihai.php`<br>`app/Views/admin/nihai/periode.php`<br>`app/Views/admin/nihai/ujian.php` |
-| **Tahap 3** | **Panel Admin - Plotting Peserta & Predikat** | `app/Views/admin/nihai/peserta.php`<br>`app/Views/admin/nihai/predikat.php` |
-| **Tahap 4** | **Panel Guru - Kriteria & Input Nilai** | `app/Controllers/Guru/Nihai.php`<br>`app/Views/guru/nihai/index.php`<br>`app/Views/guru/nihai/input.php` |
-| **Tahap 5** | **Panel Admin - Rekapitulasi & Cetak Transkrip** | `app/Views/admin/nihai/rekap.php`<br>`app/Views/admin/nihai/cetak_transkrip_arab.php`<br>`app/Views/admin/nihai/cetak_transkrip_id.php` |
-| **Tahap 6** | **Panel Pengawas & Panel Santri** | `app/Controllers/Pengawas/Nihai.php`<br>`app/Controllers/Siswa/Nihai.php` |
-| **Tahap 7** | **Pengujian Sistem & Verifikasi Alur** | Testing kalkulasi poin, cetak PDF, dan penguncian tanggal |
-
----
-
-> Dokumen blueprint ini siap digunakan sebagai acuan baku pengembangan Modul Nihai.

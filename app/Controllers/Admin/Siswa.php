@@ -150,6 +150,8 @@ class Siswa extends \App\Controllers\Admin
         $id_kelas = (int) $this->request->getPost('id_kelas');
         $uid = trim((string) $this->request->getPost('uid_kartu'));
         $jenis_kelamin = trim((string) $this->request->getPost('jenis_kelamin')) ?: 'L';
+        $alamat = trim((string) $this->request->getPost('alamat'));
+        $tanggal_lahir = trim((string) $this->request->getPost('tanggal_lahir'));
         $id_program = (int) $this->request->getPost('id_program');
 
         if ($nis === '' || $nama === '' || $password === '') {
@@ -166,6 +168,8 @@ class Siswa extends \App\Controllers\Admin
             'id_kelas' => $id_kelas,
             'uid_kartu' => $uid,
             'jenis_kelamin' => $jenis_kelamin,
+            'alamat' => $alamat ?: null,
+            'tanggal_lahir' => $tanggal_lahir ?: null,
             'id_program' => $id_program ?: null,
         ];
 
@@ -221,6 +225,8 @@ class Siswa extends \App\Controllers\Admin
         $sheet->setCellValue('E1', 'UID Kartu');
         $sheet->setCellValue('F1', 'Jenis Kelamin (L/P)');
         $sheet->setCellValue('G1', 'Program (contoh: Tahfidz/Kitab)');
+        $sheet->setCellValue('H1', 'Alamat / Kota (Opsional)');
+        $sheet->setCellValue('I1', 'Tanggal Lahir (YYYY-MM-DD) (Opsional)');
 
         // Contoh Data
         $sheet->setCellValue('A2', '1001');
@@ -230,6 +236,8 @@ class Siswa extends \App\Controllers\Admin
         $sheet->setCellValue('E2', 'A1B2C3D4');
         $sheet->setCellValue('F2', 'L');
         $sheet->setCellValue('G2', 'tahfidz');
+        $sheet->setCellValue('H2', 'Bogor');
+        $sheet->setCellValue('I2', '2008-05-12');
 
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
         $fileName = 'Format_Data_Siswa.xlsx';
@@ -301,6 +309,28 @@ class Siswa extends \App\Controllers\Admin
                     $jk = 'L'; // default
                 }
                 $programName = trim((string) $sheet->getCell('G' . $row)->getValue());
+                $alamat = trim((string) $sheet->getCell('H' . $row)->getValue());
+                $cellTglLahir = $sheet->getCell('I' . $row);
+                $rawTglLahir = $cellTglLahir ? $cellTglLahir->getValue() : null;
+                $tanggalLahir = null;
+
+                if (!empty($rawTglLahir)) {
+                    if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cellTglLahir)) {
+                        try {
+                            $tanggalLahir = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($rawTglLahir)->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            $tanggalLahir = null;
+                        }
+                    } else {
+                        $strDate = trim((string) $rawTglLahir);
+                        if ($strDate !== '') {
+                            $timestamp = strtotime(str_replace('/', '-', $strDate));
+                            if ($timestamp !== false && $timestamp > 0) {
+                                $tanggalLahir = date('Y-m-d', $timestamp);
+                            }
+                        }
+                    }
+                }
 
                 if ($nis === '' && $nama === '') {
                     continue;
@@ -345,6 +375,13 @@ class Siswa extends \App\Controllers\Admin
                     'jenis_kelamin' => $jk,
                     'id_program' => $id_program,
                 ];
+
+                if ($alamat !== '') {
+                    $data['alamat'] = $alamat;
+                }
+                if ($tanggalLahir !== null) {
+                    $data['tanggal_lahir'] = $tanggalLahir;
+                }
 
                 $existing = $siswaModel->where('nis', $nis)->first();
                 if ($existing) {

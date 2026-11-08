@@ -1,0 +1,566 @@
+================================================================================
+DOKUMEN INTEGRASI SISTEM: WEB AKADEMIK SIKADU <---> WEB E-MONEY SMARTPAY
+PANDUAN LENGKAP UNTUK DEVELOPER / AI CODING KEDUA PROYEK
+================================================================================
+
+TENTANG DOKUMEN INI:
+Dokumen ini dirancang sebagai panduan instruksi mandiri (self-contained prompt)
+yang dapat langsung dibaca dan dieksekusi oleh AI Coding atau Programmer, baik
+pada Proyek Web Akademik (digital_system_ci4) maupun Proyek Web E-Money
+(belanja_rfid_limit_transfer_tokokhusus).
+
+--------------------------------------------------------------------------------
+PROFIL KEDUA SISTEM
+--------------------------------------------------------------------------------
+1. SISTEM A (KLIEN / PEMANGGIL):
+   - Nama Proyek      : Web Akademik Sikadu
+   - Folder Proyek    : c:\xampp\htdocs\digital_system_ci4
+   - Framework        : CodeIgniter 4 (PHP 8.2+)
+   - Peran            : Portal utama siswa. Santri/Wali Murid login di sini,
+                        lalu membuka menu "Uang Saku" untuk melihat saldo & histori.
+
+2. SISTEM B (SUMBER DATA / PROVIDER):
+   - Nama Proyek      : Web E-Money / SmartPay Belanja RFID Santri
+   - Folder Proyek    : c:\xampp\htdocs\belanja_rfid_limit_transfer_tokokhusus
+   - Framework        : CodeIgniter 4 (PHP 8.2+)
+   - Peran            : Mengelola transaksi RFID santri, saldo kartu, limit belanja,
+                        transaksi toko/kantin, serta histori top-up dan pencairan.
+   - File Terkait Saat Ini : app/Views/cek_saldo_result.php (tampilan hasil saldo & tab)
+
+3. KUNCI RELASI (IDENTIFIER):
+   - NIS (Nomor Induk Santri). Kedua sistem wajib mengidentifikasi santri dengan NIS yang sama.
+
+4. SCOPE AKSES:
+   - Menu Uang Saku HANYA untuk ROLE SISWA / SANTRI. DILARANG dipasang pada role Guru,
+     Guru BK, Admin, Pustakawan, atau Pengawas.
+
+
+================================================================================
+BAGIAN 1: INSTRUKSI KHUSUS UNTUK AI DI PROYEK WEB E-MONEY
+(Folder: c:\xampp\htdocs\belanja_rfid_limit_transfer_tokokhusus)
+================================================================================
+
+Target Pekerjaan di Proyek E-Money:
+Membuat 1 Endpoint / Rute Halaman Khusus yang dapat di-embed (iframe) secara bersih
+oleh Web Sikadu dengan menerima parameter NIS.
+
+Mengapa Perlu Halaman / Method Khusus?
+Halaman `cek-saldo` publik yang ada saat ini dipakai oleh santri di pondok (tap RFID)
+dan form manual wali murid. Halaman publik tersebut memiliki navbar, header, atau footer
+aplikasi e-money. Jika langsung di-embed, tampilannya akan bertumpuk (dobel navbar).
+Oleh karena itu, kita buatkan method/view khusus "Clean Embed".
+
+--------------------------------------------------------------------------------
+LANGKAH 1 (PROYEK E-MONEY): BUAT RUTE BARU
+--------------------------------------------------------------------------------
+Buka `app/Config/Routes.php` di proyek E-Money, tambahkan rute portal embed:
+
+```php
+// Rute Portal Siswa untuk di-embed oleh Web Akademik Sikadu
+$routes->get('portal/saldo/(:any)', 'PortalSiswa::saldo/$1');
+// Mendukung juga jika dipanggil via query string ?nis=...
+$routes->get('portal/saldo', 'PortalSiswa::saldo');
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 2 (PROYEK E-MONEY): BUAT CONTROLLER PortalSiswa.php
+--------------------------------------------------------------------------------
+Buat file baru di path: `app/Controllers/PortalSiswa.php`
+
+Logika Controller & Keamanan:
+1. Terima NIS dari parameter URL (`$nis = $paramNis ?? $this->request->getGet('nis')`).
+2. Proteksi Keamanan (Anti-Intip & Anti-Bruteforce):
+   - Pasang header Content-Security-Policy (CSP) agar hanya domain resmi Sikadu yang dapat meng-embed halaman ini.
+   - Validasi Token Signature (HMAC-SHA256) berbasis NIS dan Timestamp:
+     Jika token tidak disertakan atau tidak cocok dengan Secret Key bersama, tolak akses dengan pesan error "Akses Tidak Sah".
+   - Token kedaluwarsa setelah 1 jam (mencegah link lama disalahgunakan).
+3. Query ke model/tabel santri/kartu RFID yang ada di database E-Money:
+   - Ambil data profil santri (nama, NIS, kelas/asrama, status kartu).
+   - Ambil data saldo aktif saat ini dan limit harian.
+4. Query riwayat transaksi:
+   - Ambil riwayat belanja/transaksi (10-20 data terakhir).
+   - Ambil riwayat top-up/mutasi.
+5. Kirim data ke View khusus embed: `view('portal_saldo_embed', $data)`.
+
+Contoh implementasi controller:
+```php
+<?php
+
+namespace App\Controllers;
+
+use App\Controllers\BaseController;
+
+class PortalSiswa extends BaseController
+{
+    // Kunci Rahasia Integrasi (Harus sama dengan api_key di Web Sikadu)
+    private string $secretKey = 'smartpay_secret_nia_2026';
+
+    public function saldo($nis = null)
+    {
+        // 1. Keamanan CSP Header: Batasi hanya Web Sikadu yang boleh meng-embed halaman ini
+        $this->response->setHeader("Content-Security-Policy", "frame-ancestors 'self' http://localhost:8080 http://localhost");
+        $this->response->setHeader("X-Content-Type-Options", "nosniff");
+
+        $nis   = $nis ?? $this->request->getGet('nis');
+        $nis   = trim((string)$nis);
+        $time  = (int) $this->request->getGet('time');
+        $token = (string) $this->request->getGet('token');
+
+        if (empty($nis)) {
+            return '<div style="text-align:center;padding:50px;font-family:sans-serif;color:#64748b;">
+                        <h4>Data NIS Tidak Disertakan</h4>
+                        <p>Silakan akses menu ini melalui akun resmi Web Akademik.</p>
+                    </div>';
+        }
+
+        // 2. Validasi Keamanan Token Signature (Anti-Pengintipan & Anti-IDOR)
+        $secret = env('SMARTPAY_SECRET_KEY', $this->secretKey);
+        $validToken = hash_hmac('sha256', $nis . '|' . $time, $secret);
+
+        // Cek apakah token cocok dan timestamp tidak kedaluwarsa (maksimal 1 jam / 3600 detik)
+        $isTokenValid = !empty($token) && hash_equals($validToken, $token);
+        $isNotExpired = !empty($time) && (abs(time() - $time) <= 3600);
+
+        if (!$isTokenValid || !$isNotExpired) {
+            return '<div style="text-align:center;padding:50px;font-family:sans-serif;color:#ef4444;">
+                        <h4>Akses Ditolak: Sesi / Token Tidak Sah</h4>
+                        <p style="color:#64748b;">Akses langsung tanpa tanda tangan resmi dari Web Akademik tidak diizinkan.</p>
+                    </div>';
+        }
+
+        $db = \Config\Database::connect();
+
+        // 3. Ambil data santri & saldo dompet dari tb_siswa
+        $santri = $db->table('tb_siswa')
+                     ->where('nis', $nis)
+                     ->get()
+                     ->getRowArray();
+
+        if (!$santri) {
+            return '<div style="text-align:center;padding:50px;font-family:sans-serif;color:#64748b;">
+                        <h4>Akun Santri Belum Terdaftar di Sistem E-Money</h4>
+                        <p>NIS: ' . esc($nis) . ' belum memiliki akun dompet digital / kartu RFID.</p>
+                    </div>';
+        }
+
+        // 4. Ambil riwayat transaksi belanja (tb_transaksi join tb_toko)
+        $riwayatBelanja = [];
+        if ($db->tableExists('tb_transaksi')) {
+            $builder = $db->table('tb_transaksi');
+            if ($db->tableExists('tb_toko')) {
+                $builder->select('tb_transaksi.*, tb_toko.nama_toko')
+                        ->join('tb_toko', 'tb_toko.id_toko = tb_transaksi.id_toko', 'left');
+            }
+            $riwayatBelanja = $builder->where('tb_transaksi.id_siswa', $santri['id_siswa'])
+                                      ->orderBy('tb_transaksi.created_at', 'DESC')
+                                      ->limit(20)
+                                      ->get()
+                                      ->getResultArray();
+        }
+
+        // 5. Ambil riwayat top-up (tb_mutasi_saldo join tb_bank)
+        $riwayatTopup = [];
+        if ($db->tableExists('tb_mutasi_saldo')) {
+            $builderMutasi = $db->table('tb_mutasi_saldo');
+            if ($db->tableExists('tb_bank')) {
+                $builderMutasi->select('tb_mutasi_saldo.*, tb_bank.nama_bank')
+                              ->join('tb_bank', 'tb_bank.id_bank = tb_mutasi_saldo.id_bank', 'left');
+            }
+            $riwayatTopup = $builderMutasi->where('tb_mutasi_saldo.id_siswa', $santri['id_siswa'])
+                                          ->where('tb_mutasi_saldo.jenis_mutasi', 'topup')
+                                          ->orderBy('tb_mutasi_saldo.id_mutasi', 'DESC')
+                                          ->limit(15)
+                                          ->get()
+                                          ->getResultArray();
+        }
+
+        $data = [
+            'nis'            => $nis,
+            'santri'         => $santri,
+            'riwayatBelanja' => $riwayatBelanja,
+            'riwayatTopup'   => $riwayatTopup,
+        ];
+
+        return view('portal_saldo_embed', $data);
+    }
+}
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 3 (PROYEK E-MONEY): BUAT VIEW portal_saldo_embed.php
+--------------------------------------------------------------------------------
+Buat file baru di path: `app/Views/portal_saldo_embed.php`
+
+Catatan Desain:
+- File ini TIDAK BOLEH memuat navbar, header, ataupun footer bawaan aplikasi toko/e-money!
+- Hanya memuat:
+  1. Kartu Saldo Modern (Gradasi Biru/Ungu, menampilkan Saldo Aktif, Nama Santri, NIS, Status Kartu).
+  2. Tab Navigasi Bootstrap: Tab "Riwayat Belanja / Jajan" dan Tab "Riwayat Top-Up".
+  3. Tabel Transaksi yang responsif dan rapi di layar HP maupun laptop.
+
+Contoh template lengkap `app/Views/portal_saldo_embed.php`:
+```php
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uang Saku Santri</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; padding: 12px; }
+        .card-wallet { 
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); 
+            color: #ffffff; 
+            border-radius: 16px; 
+            padding: 24px; 
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35); 
+        }
+        .nav-pills .nav-link { color: #64748b; font-weight: 600; border-radius: 10px; padding: 10px 18px; }
+        .nav-pills .nav-link.active { background-color: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+        .table > :not(caption) > * > * { padding: 12px 16px; }
+    </style>
+</head>
+<body>
+
+    <!-- KARTU UTAMA DOMPET DIGITAL -->
+    <div class="card-wallet mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white mb-2 px-3 py-1 rounded-pill">
+                    <i class="bi bi-wallet2 me-1"></i> Kartu Uang Saku Digital
+                </span>
+                <h4 class="fw-bold mb-0 text-white"><?= esc($santri['nama'] ?? 'Santri') ?></h4>
+                <small class="text-white-50">NIS: <?= esc($nis) ?> | Kelas: <?= esc($santri['kelas'] ?? '-') ?></small>
+            </div>
+            <span class="badge bg-success bg-opacity-75 px-3 py-2 rounded-pill">
+                <i class="bi bi-check-circle-fill me-1"></i> Aktif
+            </span>
+        </div>
+        <div class="mt-4 pt-2 border-top border-white border-opacity-10 d-flex justify-content-between align-items-end flex-wrap gap-2">
+            <div>
+                <small class="text-white-50 d-block">Sisa Saldo Uang Jajan</small>
+                <h2 class="fw-bold mb-0 text-white">Rp <?= number_format($santri['saldo'] ?? 0, 0, ',', '.') ?></h2>
+            </div>
+            <?php if (isset($santri['limit_harian'])): ?>
+            <div class="text-end">
+                <small class="text-white-50 d-block">Limit Belanja Harian</small>
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">
+                    Maks Rp <?= number_format($santri['limit_harian'], 0, ',', '.') ?> / hari
+                </span>
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- TAB NAVIGASI MUTASI -->
+    <ul class="nav nav-pills nav-fill mb-3 bg-white p-2 rounded-3 shadow-sm" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pills-belanja-tab" data-bs-toggle="pill" data-bs-target="#pills-belanja" type="button" role="tab">
+                <i class="bi bi-basket3-fill me-1"></i> Riwayat Belanja / Jajan
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pills-topup-tab" data-bs-toggle="pill" data-bs-target="#pills-topup" type="button" role="tab">
+                <i class="bi bi-arrow-down-circle-fill me-1"></i> Riwayat Top-Up Saldo
+            </button>
+        </li>
+    </ul>
+
+    <!-- ISI TAB -->
+    <div class="tab-content" id="pills-tabContent">
+        <!-- TAB BELANJA -->
+        <div class="tab-pane fade show active" id="pills-belanja" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr class="text-secondary small">
+                                    <th>WAKTU</th>
+                                    <th>MERCHANT / KANTIN</th>
+                                    <th class="text-end">NOMINAL</th>
+                                    <th class="text-end">SISA SALDO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($riwayatBelanja)): ?>
+                                    <?php foreach ($riwayatBelanja as $b): ?>
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold text-dark"><?= esc(date('d M Y', strtotime($b['created_at'] ?? $b['tanggal'] ?? 'now'))) ?></div>
+                                            <small class="text-muted"><?= esc(date('H:i', strtotime($b['created_at'] ?? $b['tanggal'] ?? 'now'))) ?> WIB</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border px-2 py-1">
+                                                <i class="bi bi-shop me-1 text-primary"></i> <?= esc($b['nama_toko'] ?? $b['merchant'] ?? 'Kantin / Koperasi') ?>
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-bold text-danger">
+                                            - Rp <?= number_format($b['total'] ?? $b['nominal'] ?? 0, 0, ',', '.') ?>
+                                        </td>
+                                        <td class="text-end fw-semibold text-muted">
+                                            Rp <?= number_format($b['saldo_akhir'] ?? 0, 0, ',', '.') ?>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-5">
+                                            <i class="bi bi-receipt fs-2 opacity-50 d-block mb-2"></i>
+                                            Belum ada riwayat pembelanjaan jajan santri.
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB TOP-UP -->
+        <div class="tab-pane fade" id="pills-topup" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr class="text-secondary small">
+                                    <th>WAKTU</th>
+                                    <th>METODE</th>
+                                    <th class="text-end">NOMINAL MASUK</th>
+                                    <th class="text-center">STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($riwayatTopup)): ?>
+                                    <?php foreach ($riwayatTopup as $t): ?>
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold text-dark"><?= esc(date('d M Y', strtotime($t['created_at'] ?? $t['tanggal'] ?? 'now'))) ?></div>
+                                            <small class="text-muted"><?= esc(date('H:i', strtotime($t['created_at'] ?? $t['tanggal'] ?? 'now'))) ?> WIB</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-info-emphasis px-2 py-1">
+                                                <i class="bi bi-cash-coin me-1"></i> <?= esc($t['metode'] ?? 'Admin / Kasir') ?>
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-bold text-success">
+                                            + Rp <?= number_format($t['nominal'] ?? $t['jumlah'] ?? 0, 0, ',', '.') ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success-subtle text-success px-2 py-1">Berhasil</span>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-5">
+                                            <i class="bi bi-wallet fs-2 opacity-50 d-block mb-2"></i>
+                                            Belum ada riwayat pengisian saldo (top-up).
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 4 (PROYEK E-MONEY): UJI COBA LANGSUNG DI BROWSER
+--------------------------------------------------------------------------------
+Buka browser dan akses alamat:
+`http://localhost/belanja_rfid_limit_transfer_tokokhusus/public/portal/saldo/NIS_SANTRI`
+(atau port lokal tempat aplikasi e-money berjalan).
+
+Jika kartu saldo dan tab mutasi transaksi sudah muncul dengan rapi,
+maka pekerjaan di sisi Web E-Money sudah 100% SELESAI dan SIAP dihubungkan!
+
+
+================================================================================
+BAGIAN 2: INSTRUKSI KHUSUS UNTUK PROYEK WEB AKADEMIK SIKADU
+(Folder: c:\xampp\htdocs\digital_system_ci4)
+================================================================================
+
+Setelah sisi Web E-Money siap, langkah-langkah di Web Akademik adalah:
+
+--------------------------------------------------------------------------------
+LANGKAH 1 (WEB AKADEMIK): DAFTARKAN KONFIGURASI SMARTPAY DI DATABASE
+--------------------------------------------------------------------------------
+Buka phpMyAdmin pada database `digital_system`, jalankan query:
+
+```sql
+INSERT INTO `tb_pengaturan_api` (`id`, `nama_layanan`, `portal_url`, `api_url`, `api_key`, `is_active`, `created_at`, `updated_at`) 
+VALUES (2, 'SmartPay (Uang Saku & Saldo Jajan)', 'http://localhost:8081/portal/saldo', '', 'smartpay_secret_nia_2026', 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE `nama_layanan` = 'SmartPay (Uang Saku & Saldo Jajan)', `api_key` = 'smartpay_secret_nia_2026';
+```
+
+Catatan:
+- URL `portal_url` di atas menggunakan port lokal E-Money (misal `http://localhost:8081/portal/saldo` atau `http://localhost/belanja_rfid_limit_transfer_tokokhusus/public/portal/saldo`).
+- `api_key` berfungsi sebagai Secret Key untuk mengamankan link iframe agar tidak bisa dimanipulasi atau diintip santri lain.
+
+--------------------------------------------------------------------------------
+LANGKAH 2 (WEB AKADEMIK): PERBARUI MODEL PengaturanApiModel.php
+--------------------------------------------------------------------------------
+File: `app/Models/PengaturanApiModel.php`
+Tambahkan helper method:
+
+```php
+public static function getSmartPayConfig(): array
+{
+    $default = [
+        'portal_url'   => 'http://localhost:8081/portal/saldo',
+        'api_url'      => '',
+        'api_key'      => 'smartpay_secret_nia_2026',
+        'is_active'    => 1,
+        'nama_layanan' => 'SmartPay (Uang Saku & Saldo Jajan)',
+    ];
+
+    try {
+        $db = \Config\Database::connect();
+        $row = $db->table('tb_pengaturan_api')->where('id', 2)->get()->getRowArray();
+        if ($row) {
+            return [
+                'portal_url'   => !empty($row['portal_url']) ? $row['portal_url'] : $default['portal_url'],
+                'api_url'      => !empty($row['api_url']) ? $row['api_url'] : $default['api_url'],
+                'api_key'      => !empty($row['api_key']) ? $row['api_key'] : $default['api_key'],
+                'is_active'    => (int)($row['is_active'] ?? 1),
+                'nama_layanan' => $row['nama_layanan'] ?? $default['nama_layanan'],
+            ];
+        }
+    } catch (\Throwable $e) {}
+
+    return $default;
+}
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 3 (WEB AKADEMIK): BUAT CONTROLLER SISWA UangSaku.php
+--------------------------------------------------------------------------------
+Buat file: `app/Controllers/Siswa/UangSaku.php`
+
+```php
+<?php
+
+namespace App\Controllers\Siswa;
+
+class UangSaku extends \App\Controllers\Siswa
+{
+    public function index()
+    {
+        $session = session();
+
+        // 1. Validasi Sesi Login Siswa
+        if ($redirect = $this->requireSiswa()) {
+            return $redirect;
+        }
+
+        $role = $session->get('role') ?? $session->get('level');
+        if ($role && strtolower($role) !== 'siswa') {
+            return redirect()->to(base_url('login'))->with('error', 'Menu ini hanya dapat diakses oleh akun Siswa.');
+        }
+
+        // 2. Ambil NIS Siswa yang sedang login
+        $nis = $session->get('nis') ?? $session->get('username');
+        if (!$nis && $session->has('id')) {
+            $db = \Config\Database::connect();
+            $siswaRow = $db->table('tb_siswa')->select('nis')->where('id', $session->get('id'))->get()->getRow();
+            if ($siswaRow && !empty($siswaRow->nis)) {
+                $nis = $siswaRow->nis;
+                $session->set('nis', $nis);
+            }
+        }
+
+        if (empty($nis)) {
+            return redirect()->to(base_url('siswa/dashboard'))->with('error', 'Data NIS siswa tidak ditemukan pada sesi login aktif.');
+        }
+
+        // 3. Ambil Konfigurasi Dinamis SmartPay (tb_pengaturan_api ID 2)
+        $config     = \App\Models\PengaturanApiModel::getSmartPayConfig();
+        $isActive   = !empty($config['is_active']);
+        $portalBase = rtrim($config['portal_url'], '/');
+        $secretKey  = !empty($config['api_key']) ? $config['api_key'] : 'smartpay_secret_nia_2026';
+
+        // 4. Buat Token Tanda Tangan Keamanan (HMAC-SHA256) Anti-Intip
+        $time       = time();
+        $token      = hash_hmac('sha256', trim($nis) . '|' . $time, $secretKey);
+        
+        // Buat URL tujuan berstempel token: http://.../portal/saldo/{NIS}?time=...&token=...
+        $portalUrl  = $portalBase . '/' . urlencode(trim($nis)) . '?time=' . $time . '&token=' . $token;
+
+        $data = [
+            'title'       => 'Dompet Uang Saku & Saldo Jajan',
+            'portalUrl'   => $portalUrl,
+            'nis'         => $nis,
+            'nama'        => $session->get('nama') ?? 'Siswa',
+            'isActive'    => $isActive,
+            'namaLayanan' => $config['nama_layanan'] ?? 'SmartPay',
+        ];
+
+        return view('siswa/uang_saku/index', $data);
+    }
+}
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 4 (WEB AKADEMIK): BUAT VIEW SISWA index.php
+--------------------------------------------------------------------------------
+Buat folder dan file: `app/Views/siswa/uang_saku/index.php`
+
+Fitur Tampilan:
+- Responsive Container iframe dengan sudut membulat elegan.
+- Animasi loading spinner saat menghubungkan ke sistem e-money.
+- Tombol "Muat Ulang" dan "Buka Layar Penuh".
+- Layar ramah pemeliharaan jika Admin mematikan sakelar status aktif.
+
+--------------------------------------------------------------------------------
+LANGKAH 5 (WEB AKADEMIK): DAFTARKAN RUTE DI Routes.php
+--------------------------------------------------------------------------------
+File: `app/Config/Routes.php`
+Tambahkan rute di bawah rute pembayaran siswa:
+```php
+$routes->get('siswa/uang_saku', 'Siswa\UangSaku::index');
+```
+
+--------------------------------------------------------------------------------
+LANGKAH 6 (WEB AKADEMIK): TAMBAHKAN MENU DI SIDEBAR
+--------------------------------------------------------------------------------
+File: `app/Views/layout/sidebar.php`
+Pada blok khusus role siswa (`<?php elseif ($role === 'siswa'): ?>`), tambahkan:
+```html
+<a href="<?= base_url('siswa/uang_saku') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'uang_saku') ? 'active' : '' ?>">
+    <i class="bi bi-wallet2"></i> Uang Saku & Saldo
+</a>
+```
+
+
+================================================================================
+BAGIAN 3: ALUR INTEGRASI LENGKAP & CARA PENGUJIAN
+================================================================================
+
+Alur Kerja Sistem:
+1. Santri atau Wali Santri login ke Web Akademik Sikadu menggunakan akunnya.
+2. Santri mengklik menu "Uang Saku & Saldo" di sidebar kiri.
+3. Controller `Siswa\UangSaku` membaca NIS dari sesi login, lalu mengambil URL SmartPay
+   dari tabel `tb_pengaturan_api` (ID 2).
+4. Web Akademik memuat iframe: `http://.../portal/saldo/{NIS}` secara instan.
+5. Santri langsung melihat saldo jajan, sisa limit, riwayat belanja kantin,
+   dan riwayat top-up uang saku mereka secara langsung tanpa perlu input ulang.
+
+Pengujian:
+- Buka akun siswa di Web Sikadu, klik menu "Uang Saku & Saldo".
+- Verifikasi saldo dan tab mutasi tampil dengan akurat sesuai data di Web E-Money.
+- Uji tombol "Muat Ulang" dan "Buka Layar Penuh".
+================================================================================
+SELESAI. Panduan ini dapat langsung dibagikan ke AI di proyek E-Money.
+================================================================================

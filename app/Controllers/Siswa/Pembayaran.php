@@ -33,15 +33,19 @@ class Pembayaran extends \App\Controllers\Siswa
             return redirect()->to(base_url('siswa/dashboard'))->with('error', 'Data NIS siswa tidak ditemukan pada sesi login aktif.');
         }
 
-        // 3. Susun URL Portal Pembayaran
-        $portalBase = env('PAYMENT_PORTAL_URL', 'http://localhost:8080/portal/siswa');
+        // 3. Ambil Konfigurasi Dinamis dari Database (tb_pengaturan_api)
+        $config = \App\Models\PengaturanApiModel::getPaymentConfig();
+        $isActive   = !empty($config['is_active']);
+        $portalBase = $config['portal_url'];
         $portalUrl  = rtrim($portalBase, '/') . '/' . urlencode(trim($nis));
 
         $data = [
-            'title'     => 'Kartu SPP & Pembayaran',
-            'portalUrl' => $portalUrl,
-            'nis'       => $nis,
-            'nama'      => $session->get('nama') ?? 'Siswa'
+            'title'       => 'Kartu SPP & Pembayaran',
+            'portalUrl'   => $portalUrl,
+            'nis'         => $nis,
+            'nama'        => $session->get('nama') ?? 'Siswa',
+            'isActive'    => $isActive,
+            'namaLayanan' => $config['nama_layanan'] ?? 'Pesantren Pay',
         ];
 
         return view('siswa/pembayaran/index', $data);

@@ -1,0 +1,113 @@
+================================================================================
+PANDUAN & CHECKLIST UPLOAD KE HOSTING: WEB AKADEMIK SIKADU
+MODUL INTEGRASI API: PESANTREN PAY (SPP) & SMARTPAY (UANG SAKU SANTRI)
+================================================================================
+
+TENTANG DOKUMEN INI:
+File ini berisi catatan checklist file dan instruksi database yang harus dijalankan
+saat Anda ingin mengunggah (upload) pembaruan Web Sikadu (digital_system_ci4) ke cPanel hosting.
+
+================================================================================
+1. PERSIAPAN DATABASE DI HOSTING (PHPMYADMIN)
+================================================================================
+Buka cPanel hosting Anda, masuk ke menu phpMyAdmin, pilih database Web Sikadu Anda.
+Klik tab "SQL", lalu salin dan jalankan perintah berikut:
+
+```sql
+-- 1. Buat Tabel tb_pengaturan_api (jika belum ada)
+CREATE TABLE IF NOT EXISTS `tb_pengaturan_api` (
+  `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `nama_layanan` varchar(100) NOT NULL DEFAULT 'Pesantren Pay (Web Pembayaran SPP)',
+  `portal_url` varchar(255) DEFAULT NULL,
+  `api_url` varchar(255) DEFAULT NULL,
+  `api_key` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 2. Baris ID 1: Layanan Pesantren Pay (Keuangan & SPP)
+INSERT INTO `tb_pengaturan_api` (`id`, `nama_layanan`, `portal_url`, `api_url`, `api_key`, `is_active`, `created_at`, `updated_at`) 
+VALUES (1, 'Pesantren Pay (Web Pembayaran SPP)', 'https://bayaranpesantrennia.akademikynia.com/portal/siswa', 'https://bayaranpesantrennia.akademikynia.com/api/v1', 'pesantren_pay_api_secret_key_2026', 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE `id` = 1;
+
+-- 3. Baris ID 2: Layanan SmartPay (Uang Saku & Saldo Jajan Santri)
+INSERT INTO `tb_pengaturan_api` (`id`, `nama_layanan`, `portal_url`, `api_url`, `api_key`, `is_active`, `created_at`, `updated_at`) 
+VALUES (2, 'SmartPay (Uang Saku & Saldo Jajan)', 'https://domain-emoney-anda.com/portal/saldo', '', 'smartpay_secret_nia_2026', 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE `api_key` = 'smartpay_secret_nia_2026';
+```
+
+Catatan:
+- Ganti `https://domain-emoney-anda.com/portal/saldo` dengan URL domain hosting Web E-Money Anda.
+- Jika domain e-money belum aktif saat upload, biarkan saja terlebih dahulu karena URL ini bisa diubah kapan saja melalui menu Admin Sikadu.
+
+
+================================================================================
+2. DAFTAR FILE WEB SIKADU YANG HARUS DI-UPLOAD
+================================================================================
+Unggah file-file berikut dari folder lokal komputer ke folder hosting yang sama di cPanel:
+
+A. FILE MODEL
+- Sumber Lokal  : app/Models/PengaturanApiModel.php
+  Tujuan Hosting: app/Models/PengaturanApiModel.php
+
+B. FILE CONTROLLER
+- Sumber Lokal  : app/Controllers/Admin/PengaturanApi.php
+  Tujuan Hosting: app/Controllers/Admin/PengaturanApi.php
+
+- Sumber Lokal  : app/Controllers/Siswa/UangSaku.php
+  Tujuan Hosting: app/Controllers/Siswa/UangSaku.php
+
+- Sumber Lokal  : app/Controllers/Siswa/Pembayaran.php
+  Tujuan Hosting: app/Controllers/Siswa/Pembayaran.php
+
+C. FILE VIEW (TAMPILAN)
+- Sumber Lokal  : app/Views/admin/pengaturan_api.php
+  Tujuan Hosting: app/Views/admin/pengaturan_api.php
+
+- Sumber Lokal  : app/Views/siswa/uang_saku/index.php
+  Tujuan Hosting: app/Views/siswa/uang_saku/index.php
+  (Buat folder `uang_saku` di dalam `app/Views/siswa/` jika belum ada)
+
+- Sumber Lokal  : app/Views/siswa/pembayaran/index.php
+  Tujuan Hosting: app/Views/siswa/pembayaran/index.php
+
+- Sumber Lokal  : app/Views/layout/sidebar.php
+  Tujuan Hosting: app/Views/layout/sidebar.php
+
+D. FILE KONFIGURASI RUTE
+- Sumber Lokal  : app/Config/Routes.php
+  Tujuan Hosting: app/Config/Routes.php
+
+E. FILE TAMBAHAN / PEMBARUAN WORD TRANSKRIP (F4 & WATERMARK)
+- Sumber Lokal  : app/Libraries/NihaiWordExporter.php
+  Tujuan Hosting: app/Libraries/NihaiWordExporter.php
+
+
+================================================================================
+3. LANGKAH VERIFIKASI & PENGATURAN AKHIR DI DASHBOARD ADMIN SIKADU
+================================================================================
+Setelah seluruh file selesai diunggah dan perintah SQL di atas berhasil dijalankan:
+
+1. Buka browser, akses Web Sikadu di hosting Anda.
+2. Login menggunakan akun Administrator.
+3. Di sidebar kiri, buka menu: Pengaturan -> Integrasi API Bayaran.
+4. Anda akan melihat dua tab:
+   - Tab 1: Pesantren Pay (SPP)
+   - Tab 2: SmartPay (Uang Saku Santri)
+5. Klik tab "SmartPay (Uang Saku Santri)":
+   - Masukkan alamat URL portal hosting Web E-Money Anda pada kolom "URL Portal Siswa",
+     contoh: https://emoney.domainanda.com/portal/saldo
+   - Pastikan Secret Key terisi: smartpay_secret_nia_2026
+   - Pastikan sakelar Status Layanan dalam kondisi AKTIF (Hijau).
+   - Klik tombol "Simpan Perubahan".
+6. Coba login menggunakan salah satu akun Siswa / Santri.
+7. Di sidebar siswa akan muncul menu baru:
+   - "Pembayaran SPP"
+   - "Uang Saku & Saldo"
+8. Klik menu "Uang Saku & Saldo", sistem akan otomatis memuat kartu dompet digital,
+   riwayat belanja kantin, dan riwayat top-up santri tersebut dengan aman.
+================================================================================
+DOKUMEN INI DAPAT DISIMPAN DAN DIGUNAKAN KAPAN SAJA ANDA SIAP UPLOAD KE HOSTING.
+================================================================================

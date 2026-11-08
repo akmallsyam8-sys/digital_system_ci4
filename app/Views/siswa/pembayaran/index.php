@@ -64,6 +64,7 @@
                     Kartu SPP bulanan, tagihan pendidikan, dan bukti kuitansi pembayaran resmi (NIS: <strong><?= esc($nis) ?></strong>).
                 </p>
             </div>
+            <?php if ($isActive): ?>
             <div class="d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 shadow-sm" onclick="reloadPortal()">
                     <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
@@ -72,29 +73,47 @@
                     <i class="bi bi-box-arrow-up-right me-1"></i> Buka Layar Penuh
                 </a>
             </div>
+            <?php endif; ?>
         </div>
 
-        <!-- Kontainer Iframe Portal -->
-        <div class="portal-wrapper">
-            <!-- Spinner Loading Animasi -->
-            <div id="portalLoader" class="portal-loader">
-                <div class="spinner-border text-primary mb-3" role="status" style="width: 2.8rem; height: 2.8rem;">
-                    <span class="visually-hidden">Loading...</span>
+        <?php if (!$isActive): ?>
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-3">
+                <div class="my-3">
+                    <i class="bi bi-tools text-warning display-4"></i>
                 </div>
-                <h6 class="fw-bold text-dark mb-1">Menghubungkan ke Sistem Keuangan...</h6>
-                <small class="text-muted">Memuat data kartu SPP NIS: <?= esc($nis) ?></small>
+                <h4 class="fw-bold text-dark mb-2">Layanan Sedang Dalam Pemeliharaan</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+                    Modul integrasi pembayaran SPP (<strong><?= esc($namaLayanan) ?></strong>) saat ini sedang dinonaktifkan sementara oleh Administrator untuk sinkronisasi sistem. Silakan hubungi bagian administrasi keuangan atau cek kembali secara berkala.
+                </p>
+                <div>
+                    <a href="<?= base_url('siswa/dashboard') ?>" class="btn btn-outline-primary rounded-pill px-4">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+                    </a>
+                </div>
             </div>
+        <?php else: ?>
+            <!-- Kontainer Iframe Portal -->
+            <div class="portal-wrapper">
+                <!-- Spinner Loading Animasi -->
+                <div id="portalLoader" class="portal-loader">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 2.8rem; height: 2.8rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Menghubungkan ke Sistem Keuangan...</h6>
+                    <small class="text-muted">Memuat data kartu SPP NIS: <?= esc($nis) ?></small>
+                </div>
 
-            <!-- Iframe Menampilkan Kartu SPP Realtime dari Web Bayaran -->
-            <iframe 
-                id="paymentFrame"
-                class="portal-iframe" 
-                src="<?= esc($portalUrl) ?>"
-                allow="fullscreen"
-                loading="lazy"
-                onload="hidePortalLoader()">
-            </iframe>
-        </div>
+                <!-- Iframe Menampilkan Kartu SPP Realtime dari Web Bayaran -->
+                <iframe 
+                    id="paymentFrame"
+                    class="portal-iframe" 
+                    src="<?= esc($portalUrl) ?>"
+                    allow="fullscreen"
+                    loading="lazy"
+                    onload="hidePortalLoader()">
+                </iframe>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

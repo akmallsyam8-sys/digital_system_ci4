@@ -85,6 +85,43 @@ $routes->get('admin/ujian_khusus/jadwal', 'Admin\\UjianKhusus::jadwal');
 $routes->post('admin/ujian_khusus/save_jadwal', 'Admin\\UjianKhusus::save_jadwal');
 $routes->post('admin/ujian_khusus/delete_jadwal', 'Admin\\UjianKhusus::delete_jadwal');
 
+// Modul Imtihan Nihai (Ujian Akhir Kelulusan Santri)
+$routes->group('admin/nihai', ['namespace' => 'App\Controllers\Admin'], function($routes) {
+    $routes->get('', 'Nihai::index');
+    $routes->post('save_periode', 'Nihai::save_periode');
+    $routes->post('delete_periode', 'Nihai::delete_periode');
+    $routes->get('toggle_status/(:num)', 'Nihai::toggle_status/$1');
+
+    $routes->get('ujian', 'Nihai::ujian');
+    $routes->get('ujian/(:num)', 'Nihai::ujian/$1');
+    $routes->post('save_ujian', 'Nihai::save_ujian');
+    $routes->post('delete_ujian', 'Nihai::delete_ujian');
+
+    $routes->get('pengaturan', 'Nihai::pengaturan');
+    $routes->get('pengaturan/(:num)', 'Nihai::pengaturan/$1');
+    $routes->post('save_pengaturan', 'Nihai::save_pengaturan');
+    $routes->get('predikat', 'Nihai::predikat');
+    $routes->get('predikat/(:num)', 'Nihai::predikat/$1');
+    $routes->post('save_predikat', 'Nihai::save_predikat');
+    $routes->post('delete_predikat', 'Nihai::delete_predikat');
+
+    $routes->get('peserta', 'Nihai::peserta');
+    $routes->get('peserta/(:num)', 'Nihai::peserta/$1');
+    $routes->post('add_peserta', 'Nihai::add_peserta');
+    $routes->post('delete_peserta', 'Nihai::delete_peserta');
+
+    $routes->get('rekap', 'Nihai::rekap');
+    $routes->get('rekap/(:num)', 'Nihai::rekap/$1');
+    $routes->get('cetak_rekap', 'Nihai::cetak_rekap');
+    $routes->get('cetak_rekap/(:num)', 'Nihai::cetak_rekap/$1');
+    $routes->get('cetak_skl/(:num)', 'Nihai::cetak_skl/$1');
+    $routes->get('cetak_transkrip_arab/(:num)', 'Nihai::cetak_transkrip_arab/$1');
+    $routes->get('cetak_transkrip_id/(:num)', 'Nihai::cetak_transkrip_id/$1');
+    $routes->get('export_transkrip_word/(:num)', 'Nihai::export_transkrip_word/$1');
+    $routes->get('export_excel', 'Nihai::export_excel');
+    $routes->get('export_excel/(:num)', 'Nihai::export_excel/$1');
+});
+
 $routes->get('admin/dashboard', 'Admin\\Dashboard::index');
 $routes->get('admin/dashboard/stats', 'Admin\\Dashboard::stats');
 
@@ -186,6 +223,8 @@ $routes->post('admin/master_hafalan/deleteProgramHafalan', 'Admin\\MasterHafalan
 
 $routes->get('admin/landing_settings', 'Admin\\LandingSettings::index');
 $routes->post('admin/landing_settings/save', 'Admin\\LandingSettings::save');
+$routes->get('admin/pengaturan_api', 'Admin\\PengaturanApi::index');
+$routes->post('admin/pengaturan_api/save', 'Admin\\PengaturanApi::save');
 $routes->get('admin/backup', 'Admin\\Backup::index');
 $routes->get('admin/backup/db', 'Admin\\Backup::db');
 $routes->match(['GET', 'POST'], 'admin/backup/siswa', 'Admin\\Backup::siswa');
@@ -258,6 +297,15 @@ $routes->get('guru/raport/export_excel/(:num)', 'Guru\\Raport::export_excel/$1')
 $routes->get('guru/raport/export_word/(:num)', 'Guru\\Raport::export_word/$1');
 $routes->get('guru/raport/export_word_arab/(:num)', 'Guru\\Raport::export_word_arab/$1');
 
+// Guru Nihai Routes
+$routes->group('guru/nihai', ['namespace' => 'App\Controllers\Guru'], function($routes) {
+    $routes->get('', 'Nihai::index');
+    $routes->get('kriteria/(:num)', 'Nihai::kriteria/$1');
+    $routes->post('save_kriteria/(:num)', 'Nihai::save_kriteria/$1');
+    $routes->get('input/(:num)', 'Nihai::input/$1');
+    $routes->post('save_nilai/(:num)', 'Nihai::save_nilai/$1');
+});
+
 $routes->get('siswa/dashboard', 'Siswa\\Dashboard::index');
 $routes->get('siswa/ebook', 'Siswa\\Ebook::index');
 $routes->get('siswa/ebook/ajax', 'Siswa\\Ebook::ajax');
@@ -288,8 +336,28 @@ $routes->get('siswa/rapor', 'Siswa\\Rapor::index');
 $routes->get('siswa/rapor/history', 'Siswa\\Rapor::history');
 $routes->get('siswa/rapor/history_detail/(:num)', 'Siswa\\Rapor::history_detail/$1');
 $routes->get('siswa/kedisiplinan', 'Siswa\\Kedisiplinan::index');
+$routes->get('siswa/hexaco', 'Siswa\\Hexaco::index');
 $routes->get('siswa/hafalan', 'Siswa\\Hafalan::index');
 $routes->get('siswa/pembayaran', 'Siswa\\Pembayaran::index');
+$routes->get('siswa/uang_saku', 'Siswa\\UangSaku::index');
+
+// Siswa Nihai Routes
+$routes->group('siswa/nihai', ['namespace' => 'App\Controllers\Siswa'], function($routes) {
+    $routes->get('', 'Nihai::index');
+    $routes->get('cetak_skl/(:num)', 'Nihai::cetak_skl/$1');
+    $routes->get('cetak_transkrip_arab/(:num)', 'Nihai::cetak_transkrip_arab/$1');
+    $routes->get('cetak_transkrip_id/(:num)', 'Nihai::cetak_transkrip_id/$1');
+    $routes->get('export_transkrip_word/(:num)', 'Nihai::export_transkrip_word/$1');
+});
+
+// Siswa Pengaturan (Password & Data Santri)
+$routes->group('siswa/pengaturan', ['namespace' => 'App\Controllers\Siswa'], function($routes) {
+    $routes->get('', 'Pengaturan::index');
+    $routes->get('password', 'Pengaturan::password');
+    $routes->post('password/save', 'Pengaturan::savePassword');
+    $routes->get('profil', 'Pengaturan::profil');
+    $routes->post('profil/save', 'Pengaturan::saveProfil');
+});
 $routes->get('gurubk/books', 'GuruBK\\Books::data');
 $routes->get('gurubk/pdf', 'GuruBK\\Pdf::data');
 $routes->get('gurubk/status_siswa', 'GuruBK\\StatusSiswa::index');
@@ -331,6 +399,9 @@ $routes->group('pengawas', ['namespace' => 'App\Controllers\Pengawas'], function
     // Evaluasi & Capaian Hafalan Santri (Read-Only)
     $routes->get('evaluasi_hafalan', 'EvaluasiHafalan::index');
     $routes->get('evaluasi_hafalan/detail_santri/(:num)', 'EvaluasiHafalan::detailSantri/$1');
+
+    // Monitoring Imtihan Nihai
+    $routes->get('nihai', 'Nihai::index');
 });
 $routes->post('api/rfid_pengawas/scan', 'Api\RfidPengawas::scan');
 

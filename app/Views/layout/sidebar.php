@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $role = session('role') ?? '';
 $uri = service('uri');
 $seg1 = $uri->getSegment(1);
@@ -64,6 +64,32 @@ $seg3 = $uri->getSegment(3);
         </a>
         <a href="<?= base_url('admin/arsip_rapor') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'arsip_rapor') ? 'active' : '' ?>">
             <i class="bi bi-archive-fill"></i> Arsip Rapor
+        </a>
+    </div>
+
+    <!-- MASTER NIHAI (DROPDOWN) -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuNihaiAdmin')">
+        <span><i class="bi bi-award-fill"></i> Master Nihai</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuNihaiAdmin">
+        <a href="<?= base_url('admin/nihai') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && (!$seg3 || $seg3 === '')) ? 'active' : '' ?>">
+            <i class="bi bi-calendar-check"></i> 1. Imtihan Nihai
+        </a>
+        <a href="<?= base_url('admin/nihai/ujian') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'ujian') ? 'active' : '' ?>">
+            <i class="bi bi-journal-bookmark"></i> 2. Daftar Mata Ujian
+        </a>
+        <a href="<?= base_url('admin/nihai/peserta') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'peserta') ? 'active' : '' ?>">
+            <i class="bi bi-people-fill"></i> 3. Ploting Peserta
+        </a>
+        <a href="<?= base_url('admin/nihai/predikat') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'predikat') ? 'active' : '' ?>">
+            <i class="bi bi-sliders"></i> 4. Predikat Kelulusan
+        </a>
+        <a href="<?= base_url('admin/nihai/rekap') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && in_array($seg3, ['rekap', 'cetak_transkrip_arab', 'cetak_transkrip_id', 'cetak_skl'])) ? 'active' : '' ?>">
+            <i class="bi bi-printer-fill"></i> 5. Rekap dan Cetak
+        </a>
+        <a href="<?= base_url('admin/nihai/pengaturan') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'pengaturan') ? 'active' : '' ?>">
+            <i class="bi bi-gear-wide-connected"></i> 6. Pengaturan Dokumen
         </a>
     </div>
 
@@ -135,6 +161,9 @@ $seg3 = $uri->getSegment(3);
     <div class="submenu" id="menuSettings">
         <a href="<?= base_url('admin/landing_settings') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'landing_settings') ? 'active' : '' ?>">
             <i class="bi bi-window-desktop"></i> Tampilan Beranda
+        </a>
+        <a href="<?= base_url('admin/pengaturan_api') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'pengaturan_api') ? 'active' : '' ?>">
+            <i class="bi bi-link-45deg"></i> Integrasi API Bayaran
         </a>
         <a href="<?= base_url('admin/backup') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'backup') ? 'active' : '' ?>">
             <i class="bi bi-database-down"></i> Backup Data
@@ -232,6 +261,10 @@ $seg3 = $uri->getSegment(3);
         <i class="bi bi-file-earmark-medical"></i> E-Raport
     </a>
 
+    <a href="<?= base_url('guru/nihai') ?>" class="<?= ($seg1 === 'guru' && $seg2 === 'nihai') ? 'active' : '' ?>">
+        <i class="bi bi-award-fill"></i> Ujian Nihai
+    </a>
+
     <!-- MENU DISPENSASI (GURU) -->
     <a class="dropdown-btn" onclick="toggleMenu('menuDispensasiGuru')">
         <span><i class="bi bi-file-medical"></i> Menu Dispensasi</span>
@@ -259,7 +292,12 @@ $seg3 = $uri->getSegment(3);
 
     <a href="<?= base_url('siswa/pembayaran') ?>"
        class="<?= ($seg1 === 'siswa' && $seg2 === 'pembayaran') ? 'active' : '' ?>">
-       <i class="bi bi-wallet2"></i> Pembayaran SPP
+       <i class="bi bi-credit-card-2-front"></i> Pembayaran SPP
+    </a>
+
+    <a href="<?= base_url('siswa/uang_saku') ?>"
+       class="<?= ($seg1 === 'siswa' && $seg2 === 'uang_saku') ? 'active' : '' ?>">
+       <i class="bi bi-wallet2"></i> Uang Saku & Saldo
     </a>
 
     <a href="<?= base_url('siswa/kedisiplinan') ?>"
@@ -271,6 +309,16 @@ $seg3 = $uri->getSegment(3);
        class="<?= ($seg1 === 'siswa' && $seg2 === 'histori_kedisiplinan') ? 'active' : '' ?>">
        <i class="bi bi-clock-history"></i> Histori Lintas Tahun
     </a>
+
+    <a class="dropdown-btn" onclick="toggleMenu('menuKonselingSiswa')">
+        <span><i class="bi bi-chat-heart"></i> Konseling</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuKonselingSiswa">
+        <a href="<?= base_url('siswa/hexaco') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'hexaco') ? 'active' : '' ?>">
+            <i class="bi bi-person-badge"></i> Profil Karakter
+        </a>
+    </div>
 
     <a class="dropdown-btn" onclick="toggleMenu('menuPerpusSiswa')">
         <span><i class="bi bi-book-half"></i> Perpustakaan</span>
@@ -340,6 +388,24 @@ $seg3 = $uri->getSegment(3);
         </a>
         <a href="<?= base_url('siswa/rapor/history') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'rapor' && $seg3 === 'history') ? 'active' : '' ?>">
             <i class="bi bi-clock-history"></i> Riwayat Rapor
+        </a>
+    </div>
+
+    <a href="<?= base_url('siswa/nihai') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'nihai') ? 'active' : '' ?>">
+        <i class="bi bi-award-fill"></i> Transkrip Nihai
+    </a>
+
+    <!-- MENU PENGATURAN SISWA -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuPengaturanSiswa')">
+        <span><i class="bi bi-gear-fill"></i> Pengaturan</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuPengaturanSiswa">
+        <a href="<?= base_url('siswa/pengaturan/password') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'pengaturan' && $seg3 === 'password') ? 'active' : '' ?>">
+            <i class="bi bi-key-fill"></i> Password
+        </a>
+        <a href="<?= base_url('siswa/pengaturan/profil') ?>" class="<?= ($seg1 === 'siswa' && $seg2 === 'pengaturan' && $seg3 === 'profil') ? 'active' : '' ?>">
+            <i class="bi bi-person-badge"></i> Data Santri
         </a>
     </div>
 
@@ -415,6 +481,32 @@ $seg3 = $uri->getSegment(3);
         </a>
         <a href="<?= base_url('admin/arsip_rapor') ?>" class="<?= (in_array($seg1, ['admin', 'pendidikan']) && $seg2 === 'arsip_rapor') ? 'active' : '' ?>">
             <i class="bi bi-archive-fill"></i> Arsip Rapor
+        </a>
+    </div>
+
+    <!-- MASTER NIHAI (PENDIDIKAN) -->
+    <a class="dropdown-btn" onclick="toggleMenu('menuNihaiPend')">
+        <span><i class="bi bi-award-fill"></i> Master Nihai</span>
+        <i class="bi bi-chevron-down"></i>
+    </a>
+    <div class="submenu" id="menuNihaiPend">
+        <a href="<?= base_url('admin/nihai') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && (!$seg3 || $seg3 === '')) ? 'active' : '' ?>">
+            <i class="bi bi-calendar-check"></i> 1. Imtihan Nihai
+        </a>
+        <a href="<?= base_url('admin/nihai/ujian') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'ujian') ? 'active' : '' ?>">
+            <i class="bi bi-journal-bookmark"></i> 2. Daftar Mata Ujian
+        </a>
+        <a href="<?= base_url('admin/nihai/peserta') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'peserta') ? 'active' : '' ?>">
+            <i class="bi bi-people-fill"></i> 3. Ploting Peserta
+        </a>
+        <a href="<?= base_url('admin/nihai/predikat') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'predikat') ? 'active' : '' ?>">
+            <i class="bi bi-sliders"></i> 4. Predikat Kelulusan
+        </a>
+        <a href="<?= base_url('admin/nihai/rekap') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && in_array($seg3, ['rekap', 'cetak_transkrip_arab', 'cetak_transkrip_id', 'cetak_skl'])) ? 'active' : '' ?>">
+            <i class="bi bi-printer-fill"></i> 5. Rekap dan Cetak
+        </a>
+        <a href="<?= base_url('admin/nihai/pengaturan') ?>" class="<?= ($seg1 === 'admin' && $seg2 === 'nihai' && $seg3 === 'pengaturan') ? 'active' : '' ?>">
+            <i class="bi bi-gear-wide-connected"></i> 6. Pengaturan Dokumen
         </a>
     </div>
 
@@ -625,6 +717,11 @@ $seg3 = $uri->getSegment(3);
     <!-- MENU MANDIRI EVALUASI HAFALAN SANTRI -->
     <a href="<?= base_url('pengawas/evaluasi_hafalan') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'evaluasi_hafalan') ? 'active' : '' ?>">
        <i class="bi bi-mortarboard-fill"></i> Evaluasi Hafalan
+    </a>
+
+    <!-- MENU MONITORING IMTIHAN NIHAI -->
+    <a href="<?= base_url('pengawas/nihai') ?>" class="<?= ($seg1 === 'pengawas' && $seg2 === 'nihai') ? 'active' : '' ?>">
+       <i class="bi bi-award-fill"></i> Monitoring Nihai
     </a>
 
 <?php endif; ?>

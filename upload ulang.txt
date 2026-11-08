@@ -51,6 +51,176 @@ FILE YANG DIUBAH / PERLU DI-UPLOAD ULANG:
     - Pemisahan input filter pencarian menjadi 4 dropdown spesifik: Program, Kelas, Guru Pengampu, dan Mata Pelajaran (lengkap dengan auto-submit dan tombol reset).
 
 ----------------------------------------------------------------------
-CATATAN KHUSUS DATABASE (PEMBERSIHAN DATA TEST):
+MODUL BARU: IMTIHAN NIHAI (UJIAN KELULUSAN SANTRI TINGKAT AKHIR)
+Status Deployment: ✅ SELESAI & TEREALISASI DI SERVER HOSTING
+Tanggal Pembaruan: 23 Oktober 2026
 ----------------------------------------------------------------------
-- Riwayat absensi pelajaran tanggal 2026-10-22 (39 data test) telah dibersihkan dari tabel tb_absensi_pelajaran di database lokal, sehingga Anda dapat melakukan pengetesan ulang dari kondisi bersih.
+A. DATABASE / SQL:
+1. nihai_tables.sql
+   - Script SQL pembuatan 7 tabel modul Nihai:
+     * tb_nihai_periode (Agenda periode ujian per program & semester)
+     * tb_nihai_predikat (Master rentang predikat: Mumtaz, Jayyid Jiddan, Jayyid, Maqbul, Rasib)
+     * tb_nihai_ujian (Daftar 10-20 mata ujian, guru penguji, KKM, batas waktu/perpanjangan deadline)
+     * tb_nihai_kriteria (Sub-kriteria & persentase bobot per mata ujian)
+     * tb_nihai_peserta (Plotting santri tingkat akhir, nomor syahadah otomatis, total poin, kelulusan)
+     * tb_nihai_nilai (Detail nilai santri per sub-kriteria)
+     * tb_nihai_nilai_ujian (Nilai akhir terbobot ujian santri & catatan penguji)
+       (Jika tabel sudah dibuat sebelumnya di live server, jalankan query update:
+        `ALTER TABLE tb_nihai_nilai ADD COLUMN created_at DATETIME NULL, ADD COLUMN updated_at DATETIME NULL;`
+        `ALTER TABLE tb_nihai_nilai_ujian ADD COLUMN catatan_penguji VARCHAR(255) NULL AFTER status_ujian, ADD COLUMN created_at DATETIME NULL, ADD COLUMN updated_at DATETIME NULL;`)
+   - Migration file: app/Database/Migrations/2026-10-23-001500_CreateTbNihaiTables.php
+
+B. CONTROLLERS:
+2. app/Controllers/Admin/Nihai.php
+   - Manajemen Periode (dengan 1-click toggle status Aktif/Selesai), Mata Ujian (10-20 ujian), Predikat Kelulusan, Plotting Peserta Santri (dengan generate nomor syahadah otomatis), Matriks Rekap Nilai, dan Handler Cetak Transkrip Nilai (Arab & Indonesia).
+3. app/Controllers/Guru/Nihai.php
+   - Penilaian ujian nihai oleh guru penguji: filter otomatis berdasarkan tahun ajaran aktif, kelola sub-kriteria & bobot (total 100%), input nilai dengan proteksi penguncian terpusat berdasarkan status agenda periode (Aktif = Terbuka, Selesai = Terkunci).
+4. app/Controllers/Siswa/Nihai.php
+   - Tampilan capaian ujian akhir santri pada tahun ajaran aktif, status kelulusan, dan cetak transkrip nilai.
+5. app/Controllers/Pengawas/Nihai.php
+   - Monitoring kepatuhan penginputan nilai ujian oleh guru penguji dan status ketuntasan per mata ujian.
+
+C. VIEWS (DENGAN TAMPILAN MODERN & SWEETALERT2):
+6. app/Views/admin/nihai/periode.php (Daftar & buat agenda periode Nihai, toggle 1-klik buka/kunci penilaian via SweetAlert2, edit & hapus via SweetAlert2)
+7. app/Views/admin/nihai/ujian.php (Kelola 10-20 mata ujian, segmented tabs, badge arab kaligrafi, hapus ujian via SweetAlert2)
+8. app/Views/admin/nihai/predikat.php (Atur rentang predikat, segmented tabs, badge arab kaligrafi, hapus predikat via SweetAlert2)
+9. app/Views/admin/nihai/peserta.php (Plotting santri tingkat akhir, stat cards modern, segmented tabs, keluarkan peserta via SweetAlert2)
+10. app/Views/admin/nihai/rekap.php (Matriks rekapitulasi nilai ujian dengan header gradient halus, segmented tabs, tombol cetak transkrip modern, export excel)
+11. app/Views/admin/nihai/cetak_rekap.php (Format cetak resmi matriks rekapitulasi kelulusan Nihai mode landscape lengkap dengan kop, statistik, dan titimangsa pimpinan)
+12. app/Views/admin/nihai/cetak_transkrip_arab.php (Cetak halaman belakang transkrip syahadah - Kasyful Darajat Arab)
+13. app/Views/admin/nihai/cetak_transkrip_id.php (Cetak transkrip nilai ujian akhir versi Indonesia)
+14. app/Views/guru/nihai/index.php (Daftar ujian yang ditugaskan ke guru penguji dengan indikator status Aktif/Selesai)
+15. app/Views/guru/nihai/kriteria.php (Form pengaturan aspek kriteria & bobot persentase dengan validasi SweetAlert2)
+16. app/Views/guru/nihai/input.php (Form input nilai santri per kriteria dengan live auto-calculate, tombol simpan atas & bawah, auto-lock saat agenda Selesai)
+17. app/Views/siswa/nihai/index.php (Dashboard hasil ujian & status kelulusan santri)
+18. app/Views/pengawas/nihai/index.php (Dashboard monitoring pengawas dengan status agenda & ketuntasan nilai)
+
+D. STYLING (CSS), KONFIGURASI & NAVIGASI:
+19. public/css/modern-style.css (WAJIB REPLACE: Style UI/UX modern Nihai, segmented tabs, badge kaligrafi, header glass, soft action buttons, stat cards)
+20. app/Config/Routes.php (Registrasi rute admin/nihai termasuk toggle_status, cetak_rekap, export_excel, guru/nihai, siswa/nihai, pengawas/nihai)
+21. app/Views/layout/sidebar.php (Dropdown menu Master Nihai 5-item untuk Admin & Pendidikan, serta menu Guru, Siswa, Pengawas)
+22. nihai.md (Dokumentasi arsitektur modul, spesifikasi, dan panduan lengkap)
+
+----------------------------------------------------------------------
+PEMBARUAN TERBARU: PENGATURAN DOKUMEN GLOBAL & CETAK SKL FOLIO F4
+Tanggal Pembaruan: 24 Oktober 2026
+----------------------------------------------------------------------
+A. PERUBAHAN DATABASE (WAJIB JALANKAN QUERY INI DI HOSTING/SERVER):
+   Jalankan query SQL berikut di phpMyAdmin database hosting:
+   ```sql
+   CREATE TABLE IF NOT EXISTS `tb_nihai_pengaturan` (
+       `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+       `kop_image` VARCHAR(255) NULL,
+       `watermark_image` VARCHAR(255) NULL,
+       `satuan_pendidikan` VARCHAR(255) DEFAULT 'Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah',
+       `nama_pimpinan` VARCHAR(255) DEFAULT 'Pimpinan Pondok Pesantren',
+       `jabatan_pimpinan` VARCHAR(150) DEFAULT 'Pengasuh Pondok Pesantren',
+       `nip_pimpinan` VARCHAR(100) NULL,
+       `tempat_titimangsa` VARCHAR(100) DEFAULT 'Bogor',
+       `tgl_mulai_ujian` DATE NULL,
+       `tgl_selesai_ujian` DATE NULL,
+       `teks_pembuka_skl` TEXT NULL,
+       `teks_pernyataan_skl` TEXT NULL,
+       `teks_penutup_skl` TEXT NULL,
+       `updated_at` DATETIME NULL
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+   INSERT INTO `tb_nihai_pengaturan` (`id`, `satuan_pendidikan`, `nama_pimpinan`, `jabatan_pimpinan`, `tempat_titimangsa`, `teks_pembuka_skl`, `teks_penutup_skl`, `updated_at`)
+   VALUES (1, 'Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah', 'K.H. Pimpinan Pondok Pesantren', 'Pengasuh Pondok Pesantren', 'Bogor',
+   'Yang bertanda tangan di bawah ini, Pengasuh / Pimpinan Pondok Pesantren Salaf Modern Nurul Iman Al Hasanah Leuwiliang, Bogor, Jawa Barat, dengan ini menerangkan bahwa santri yang tersebut di bawah ini:',
+   'Demikian Surat Keterangan Nilai Ujian Akhir ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.',
+   NOW())
+   ON DUPLICATE KEY UPDATE `updated_at` = VALUES(`updated_at`);
+   ```
+
+B. FILE CONTROLLER & VIEWS (WAJIB UPLOAD / REPLACE):
+   1. app/Controllers/Admin/Nihai.php
+      - Method pengaturan(), save_pengaturan(), dan update cetak_skl() mengambil data dari tb_nihai_pengaturan terpusat.
+   2. app/Views/admin/nihai/pengaturan.php (FILE BARU)
+      - Antarmuka form pengaturan kop surat gambar (PNG/JPG), logo watermark, titimangsa, dan redaksi SKL.
+   3. app/Views/admin/nihai/cetak_skl.php
+      - Desain cetak SKL standar ukuran kertas F4 / Folio portrait dengan border ganda, kop gambar dinamis, dan watermark logo transparan.
+   4. app/Config/Routes.php
+      - Rute menu pengaturan dan save_pengaturan Nihai.
+   5. app/Views/layout/sidebar.php
+      - Menu navigasi "Pengaturan Dokumen / SKL" di sidebar Admin & Pendidikan.
+   6. app/Database/Migrations/2026-10-23-001500_CreateTbNihaiTables.php
+      - Sinkronisasi tabel tb_nihai_pengaturan ke skrip migrasi CI4.
+   7. nihai_tables.sql
+      - Skrip SQL lengkap mencakup tabel ke-8.
+   8. app/Views/admin/nihai/cetak_transkrip_id.php
+      - Desain transkrip nilai Indonesia standar F4 / Folio portrait: bingkai ganda hitam, kop gambar dinamis/teks, watermark logo, dan 3 kolom tanda tangan resmi (Wali Murid di kiri, Wali Kelas di tengah, Pimpinan Pondok di kanan).
+   9. app/Views/admin/nihai/cetak_transkrip_arab.php
+      - Desain transkrip bahasa Arab (كشف الدرجات) standar F4 / Folio portrait dengan font Amiri, bingkai ganda hitam, kop dinamis, watermark logo, dan 3 kolom tanda tangan resmi (Pimpinan, Wali Kelas, Wali Murid).
+   10. app/Controllers/Admin/Nihai.php & app/Controllers/Siswa/Nihai.php
+      - Penambahan LEFT JOIN tb_guru wali kelas dan passing $pengaturan ke view cetak transkrip.
+
+C. FOLDER & ASSET UPLOAD:
+   - Buat folder jika belum ada di hosting: public/uploads/nihai/ (beri permission write/755/777 untuk upload gambar kop & watermark).
+   ----------------------------------------------------------------------
+PEMBARUAN TERBARU: STANDARISASI ALAMAT (KOTA SE-INDONESIA) & TANGGAL LAHIR SISWA
+Tanggal Pembaruan: 28 Oktober 2026
+----------------------------------------------------------------------
+A. PERUBAHAN DATABASE (WAJIB JALANKAN QUERY INI DI HOSTING/SERVER):
+   Jalankan query SQL berikut di phpMyAdmin database hosting:
+   ```sql
+   ALTER TABLE `tb_siswa` 
+   ADD COLUMN `alamat` VARCHAR(100) NULL DEFAULT NULL AFTER `jenis_kelamin`,
+   ADD COLUMN `tanggal_lahir` DATE NULL DEFAULT NULL AFTER `alamat`;
+   ```
+
+B. FILE YANG PERLU DI-UPLOAD / REPLACE KE HOSTING:
+   1. app/Models/SiswaModel.php
+      - Penambahan 'alamat' dan 'tanggal_lahir' pada $allowedFields model siswa.
+   2. app/Controllers/Admin/Siswa.php
+      - Simpan form manual alamat & tanggal lahir (save).
+      - Header & template export Excel: Kolom H (Alamat / Kota, Opsional) & Kolom I (Tanggal Lahir, Opsional).
+      - Parsing import Excel untuk membaca kolom alamat & tanggal lahir secara opsional.
+   3. app/Views/admin/siswa.php
+      - Penambahan input Alamat/Kota (dengan autocomplete datalist kota se-Indonesia) dan Tanggal Lahir (date picker).
+      - Menampilkan nama kota di bawah nama siswa pada tabel data.
+      - Update panduan kolom pada modal Import Excel.
+   4. public/js/daftar_kota.js (FILE BARU)
+      - Master data seluruh kabupaten & kota se-Indonesia format bersih (tanpa kata "Kab." atau "Kota", misal: "Bogor", "Bandung", "Cirebon") untuk autocomplete cepat offline & siap cetak transkrip.
+
+----------------------------------------------------------------------
+PEMBARUAN TERBARU: MENU PENGATURAN SISWA (PASSWORD & DATA SANTRI)
+Tanggal Pembaruan: 29 Oktober 2026
+----------------------------------------------------------------------
+A. PERUBAHAN DATABASE:
+   - Tidak ada perubahan tabel baru (menggunakan tabel tb_siswa yang sudah ada).
+
+B. FILE YANG PERLU DI-UPLOAD KE HOSTING:
+   1. app/Controllers/Siswa/Pengaturan.php (FILE BARU)
+      - Controller pengelolaan akun siswa: ganti password (dengan verifikasi password lama) & edit data santri (nama, alamat kota, tanggal lahir, upload foto profil) beserta update session nama seketika.
+   2. app/Views/siswa/pengaturan/password.php (FILE BARU)
+      - Antarmuka ganti password santri: NIS read-only, password lama, password baru, konfirmasi password, toggle lihat password (mata), tips keamanan, dan notifikasi SweetAlert2.
+   3. app/Views/siswa/pengaturan/profil.php (FILE BARU)
+      - Antarmuka biodata santri: edit nama, autocomplete kota se-Indonesia (datalist), tanggal lahir, preview & upload foto profil, serta kartu informasi akademik resmi (NIS, Kelas, Program, UID) secara read-only.
+   4. app/Config/Routes.php (REPLACE)
+      - Pendaftaran rute grup `siswa/pengaturan` (index, password, savePassword, profil, saveProfil).
+   5. app/Views/layout/sidebar.php (REPLACE)
+      - Penambahan dropdown menu "Pengaturan" pada panel Siswa yang memuat sub-menu "Password" dan "Data Santri".
+
+----------------------------------------------------------------------
+PEMBARUAN TERBARU: PENYESUAIAN HEADER & BIODATA TRANSKRIP NILAI NIHAI
+Tanggal Pembaruan: 29 Oktober 2026 (10:40 WIB)
+----------------------------------------------------------------------
+A. PERUBAHAN TAMPILAN TRANSKRIP:
+   - Sub-judul transkrip diubah menjadi: "Nomor Syahadah: [nomor_syahadah]"
+   - Penambahan baris "Tempat, Tanggal Lahir" tepat setelah Nama Santri pada tabel biodata (mengambil data alamat/kota dan tanggal_lahir dari database tb_siswa).
+
+B. FILE YANG PERLU DI-UPLOAD / REPLACE KE HOSTING:
+   1. app/Libraries/NihaiWordExporter.php (REPLACE)
+      - Export docx: sub-judul nomor syahadah & biodata baris ke-2 tempat tanggal lahir.
+   2. app/Views/admin/nihai/cetak_transkrip_id.php (REPLACE)
+      - Cetak web/PDF versi Indonesia: sub-judul nomor syahadah & biodata tempat tanggal lahir.
+   3. app/Views/admin/nihai/cetak_transkrip_arab.php (REPLACE)
+      - Cetak web/PDF versi Arab: sub-judul رقم الشهادة (No. Syahadah) & baris مكان وتاريخ الميلاد.
+   4. app/Controllers/Admin/Nihai.php & app/Controllers/Siswa/Nihai.php (REPLACE)
+      - Query SELECT peserta menambahkan s.alamat dan s.tanggal_lahir.
+
+
+
+
+
