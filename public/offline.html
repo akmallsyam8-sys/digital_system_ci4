@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koneksi Terputus - Sikadu Nurul Iman</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 24px;
+            text-align: center;
+        }
+        .offline-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 28px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            border: 1px solid #e2e8f0;
+        }
+        .app-logo {
+            width: 72px;
+            height: 72px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+        .icon-container {
+            width: 64px;
+            height: 64px;
+            background-color: #fee2e2;
+            color: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .icon-container svg {
+            width: 32px;
+            height: 32px;
+        }
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        p {
+            font-size: 0.925rem;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        .btn-retry {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 20px;
+            background: #007bff;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25);
+        }
+        .btn-retry:hover {
+            background: #0069d9;
+            transform: translateY(-1px);
+        }
+        .btn-retry:active {
+            transform: translateY(1px);
+        }
+        .status-badge {
+            margin-top: 16px;
+            display: inline-block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-card">
+        <img src="/assets/img/icon-192x192.png" alt="Sikadu Logo" class="app-logo" onerror="this.style.display='none'">
+        <div class="icon-container">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.93 4.93l14.14 14.14" />
+            </svg>
+        </div>
+        <h2>Tidak Ada Koneksi Internet</h2>
+        <p>Aplikasi Sikadu membutuhkan akses internet untuk memuat data terbaru. Silakan periksa jaringan Wi-Fi atau paket data seluler Anda.</p>
+        
+        <button class="btn-retry" onclick="retryConnection()">
+            Coba Muat Ulang
+        </button>
+        
+        <div class="status-badge" id="networkStatus">
+            Menunggu koneksi internet tersambung...
+        </div>
+    </div>
+
+    <script>
+        function retryConnection() {
+            var btn = document.querySelector('.btn-retry');
+            btn.innerText = 'Memeriksa...';
+            btn.disabled = true;
+            window.location.reload();
+        }
+
+        // Otomatis reload saat internet kembali tersambung
+        window.addEventListener('online', function() {
+            var status = document.getElementById('networkStatus');
+            if (status) {
+                status.innerText = 'Koneksi kembali! Memuat ulang...';
+                status.style.color = '#16a34a';
+            }
+            setTimeout(function() {
+                window.location.reload();
+            }, 800);
+        });
+    </script>
+</body>
+</html>
+
